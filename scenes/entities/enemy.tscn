@@ -1,8 +1,26 @@
 [gd_scene format=3 uid="uid://ddmjca6gc1ubb"]
 
 [ext_resource type="Script" uid="uid://kgnjrstpy2hr" path="res://scripts/enemies/enemy.gd" id="1_7p1mj"]
+[ext_resource type="Theme" uid="uid://qetr0rmci5ml" path="res://assets/ui_theme.tres" id="2_hlb8m"]
+[ext_resource type="Texture2D" uid="uid://b0truvjlrp2tc" path="res://assets/sprites/bar-base.png" id="2_jr1g6"]
 [ext_resource type="Script" uid="uid://bdn4vsm6xhyes" path="res://scenes/health_bar.gd" id="2_md0e3"]
+[ext_resource type="Texture2D" uid="uid://cvwgnq7g6j88a" path="res://assets/sprites/bar-health.png" id="3_hlb8m"]
 [ext_resource type="ArrayMesh" uid="uid://1p7r5vsmrose" path="res://assets/sprites/skeleton.fbx" id="3_ktqfp"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_nd30s"]
+diffuse_texture = ExtResource("2_jr1g6")
+texture_filter = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7c44k"]
+texture = SubResource("CanvasTexture_nd30s")
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_dpmrm"]
+diffuse_texture = ExtResource("3_hlb8m")
+texture_filter = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_13b04"]
+texture = SubResource("CanvasTexture_dpmrm")
+axis_stretch_horizontal = 1
 
 [sub_resource type="Animation" id="Animation_bhjyr"]
 length = 0.001
@@ -38,8 +56,13 @@ script = ExtResource("1_7p1mj")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 
 [node name="HealthBar" type="ProgressBar" parent="Enemy" unique_id=535465418]
+self_modulate = Color(0.67, 0.67, 0.67, 1)
 offset_right = 200.0
-offset_bottom = 27.0
+offset_bottom = 30.0
+theme = ExtResource("2_hlb8m")
+theme_override_styles/background = SubResource("StyleBoxTexture_7c44k")
+theme_override_styles/fill = SubResource("StyleBoxTexture_13b04")
+value = 50.0
 show_percentage = false
 script = ExtResource("2_md0e3")
 
