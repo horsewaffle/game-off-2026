@@ -1,6 +1,9 @@
 class_name Enemy
 extends Entity
 
+# Used for enemies to remain dormant until their room is activated
+var is_active: bool = false
+
 signal xp_awarded(amount: int)
 
 func _ready() -> void:
@@ -24,6 +27,14 @@ func on_interact_dead():
 	return searchable
 
 func take_turn():
+	
+	if !is_active:
+		var offset = [Vector2i(1,0), Vector2i(0,1), Vector2i(-1,0), Vector2i(0,-1)].pick_random()
+		@warning_ignore("narrowing_conversion")
+		var target_pos = Vector2i(position.x, position.z) + offset
+		look_at(Vector3(target_pos.x, 0, target_pos.y))
+		
+		return
 	
 	if adjacent_fightables.size() > 0:
 		var target = adjacent_fightables.pick_random()

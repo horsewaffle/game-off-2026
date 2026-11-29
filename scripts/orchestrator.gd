@@ -46,6 +46,9 @@ var current_floor: Node3D
 # Number set at floor instantiation as difficulty multiplier
 var floor_multiplier: float = 1
 
+# List of all rooms for use in activating enemies
+var rooms: Array
+
 # Grid of floor/wall tiles used to determine if a tile is traversible.
 var tile_grid: Array
 
@@ -70,19 +73,20 @@ func instantiate_floor():
 	var dungeon = map_generator.generate_map(40, "■", " ", 1, 20)
 	var floor_instance = floor_scene.instantiate()
 	tile_grid = dungeon["grid"]
-	var rooms: Array = dungeon["rooms"]
+	rooms = dungeon["rooms"]
+	var temp_rooms: Array = dungeon["rooms"].duplicate()
 	
 	# Pick a random room as the spawn room...
 	var spawn_room = rooms.pick_random()
-	rooms.erase(spawn_room)
+	temp_rooms.erase(spawn_room)
 	instantiate_spawn_room(spawn_room)
 	
 	# Pick another room as the exit room...
 	var exit_room = rooms.pick_random()
-	rooms.erase(exit_room)
+	temp_rooms.erase(exit_room)
 	# instantiate_exit_room(exit_room)
 	
-	for room in rooms:
+	for room in temp_rooms:
 		instantiate_room(room)
 	
 	# ... then instantiate the rest of the room with enemies/loot
@@ -94,16 +98,16 @@ func instantiate_floor():
 	
 	# Offset the actual map such that the nodes in the grid are in the middle of
 	# their corresponding tiles.
-	grid_map.position += Vector3(0.5, 0, 0.5)
+	grid_map.position -= Vector3(0.5, 0, 0.5)
 	
 	floor_readied.emit()
 
 # TODO: Maybe roll all the room functions into one function with an extra param?
 func instantiate_room(room: Dictionary):
-	var x1 = room["x"] - 19
-	var y1 = room["y"] - 19
-	var x2 = x1 + room["width"]
-	var y2 = y1 + room["length"]
+	var x1 = room["x"] - 20
+	var y1 = room["y"] - 20
+	var x2 = x1 + room["width"] - 1
+	var y2 = y1 + room["length"] - 1
 	
 	var enemy_no = randi_range(ceil(floor_multiplier / 2.0), round(floor_multiplier))
 	for idx in range(enemy_no):
@@ -114,10 +118,10 @@ func instantiate_room(room: Dictionary):
 			)
 		)
 func instantiate_spawn_room(room: Dictionary):
-	var x1 = room["x"] - 19
-	var y1 = room["y"] - 19
-	var x2 = x1 + room["width"]
-	var y2 = y1 + room["length"]
+	var x1 = room["x"] - 20
+	var y1 = room["y"] - 20
+	var x2 = x1 + room["width"] - 1
+	var y2 = y1 + room["length"] - 1
 	
 	instantiate_player_controller(
 		Vector2i(
@@ -253,11 +257,20 @@ func process_move(entity: Entity, target: Vector2i) -> MoveResult:
 		return MoveResult.new(MoveResult.MoveEnum.INTERACT, current_position, occupant)
 		
 	live_entities[entity] = target
+	if entity is PlayerController:
+		var room = room_check(target)
+		if room != null:
+			for turn_ent: Entity in get_tree().get_nodes_in_group("turn_listener"):
+				var pos = live_entities[turn_ent]
+				if (pos.x in range(room["x"]  - 20, room["x"] + room["width"]) and
+					pos.y in range(room["y"]  - 20, room["y"] + room["length"])
+					and turn_ent is Enemy):
+						turn_ent.is_active = true
 	return MoveResult.new(MoveResult.MoveEnum.SUCCESS, target)
 
 func is_in_bounds(grid_position: Vector2i) -> bool:
 	# Grid array counts from 0->40, whereas co-ords count from -20->20
-	var offset_position = grid_position + Vector2i(19, 19)
+	var offset_position = grid_position + Vector2i(20, 20)
 	if (
 		tile_grid.size() <= offset_position.y 
 		or tile_grid[offset_position.y].size() <= offset_position.x
@@ -279,3 +292,14 @@ func get_adjacent_fightables(entity: Entity) -> Array[Entity]:
 			elif query_entity is PlayerController:
 				adj_fightables_list.append(query_entity)
 	return adj_fightables_list
+	
+# Check if the position is in a room, and return the room if so, otherwise null
+func room_check(pos: Vector2i):
+	for room in rooms:
+		var x1 = room["x"] - 20
+		var y1 = room["y"] - 20
+		var x2 = x1 + room["width"]
+		var y2 = y1 + room["length"]
+		if pos.x in range(x1, x2) and pos.y in range(y1, y2):
+			return room
+	return null
