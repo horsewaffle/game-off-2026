@@ -43,10 +43,11 @@ const floor_scene = preload("res://scenes/floor.tscn")
 # Reference to the current floor the game is on.
 var current_floor: Node3D
 
+# Number set at floor instantiation as difficulty multiplier
+var floor_multiplier: float = 1
+
 # Grid of floor/wall tiles used to determine if a tile is traversible.
 var tile_grid: Array
-# References to all rooms in the generated floor, primarily for spawning player.
-var rooms: Array
 
 # Reference to all currently instantiated Entities and positions - this includes the PlayerController!
 var live_entities: Dictionary[Entity, Vector2i]
@@ -69,7 +70,22 @@ func instantiate_floor():
 	var dungeon = map_generator.generate_map(40, "■", " ", 1, 20)
 	var floor_instance = floor_scene.instantiate()
 	tile_grid = dungeon["grid"]
-	rooms = dungeon["rooms"]
+	var rooms: Array = dungeon["rooms"]
+	
+	# Pick a random room as the spawn room...
+	var spawn_room = rooms.pick_random()
+	rooms.erase(spawn_room)
+	instantiate_spawn_room(spawn_room)
+	
+	# Pick another room as the exit room...
+	var exit_room = rooms.pick_random()
+	rooms.erase(exit_room)
+	# instantiate_exit_room(exit_room)
+	
+	for room in rooms:
+		instantiate_room(room)
+	
+	# ... then instantiate the rest of the room with enemies/loot
 	
 	add_child(floor_instance)
 	floor_instance.get_node("GridMap").build(tile_grid)
@@ -82,6 +98,34 @@ func instantiate_floor():
 	
 	floor_readied.emit()
 
+# TODO: Maybe roll all the room functions into one function with an extra param?
+func instantiate_room(room: Dictionary):
+	var x1 = room["x"] - 19
+	var y1 = room["y"] - 19
+	var x2 = x1 + room["width"]
+	var y2 = y1 + room["length"]
+	
+	var enemy_no = randi_range(ceil(floor_multiplier / 2.0), round(floor_multiplier))
+	for idx in range(enemy_no):
+		instantiate_enemy(
+			Vector2i(
+				randi_range(x1, x2),
+				randi_range(y1, y2)
+			)
+		)
+func instantiate_spawn_room(room: Dictionary):
+	var x1 = room["x"] - 19
+	var y1 = room["y"] - 19
+	var x2 = x1 + room["width"]
+	var y2 = y1 + room["length"]
+	
+	instantiate_player_controller(
+		Vector2i(
+				randi_range(x1, x2),
+				randi_range(y1, y2)
+		)
+	)
+	
 # Wrapper function for spawning an Entity into the current Floor.
 func instantiate_entity():
 	pass
@@ -94,21 +138,21 @@ func instantiate_enemy(pos: Vector2i):
 	new_enemy.turn_requested.connect(_on_turn_requested)
 
 # Wrapper function for instantiating the PlayerController
-func instantiate_player_controller():
+func instantiate_player_controller(pos: Vector2i):
 	player = player_scene.instantiate()
 	player.init_stats()
 	add_child(player)
 	player.turn_requested.connect(_on_turn_requested)
 	player.enemy_turn_triggered.connect(_on_enemy_turn_triggered)
 	
-	# Spawn player in a random room
-	var spawn_room = rooms.pick_random()
-	print("Spawning player at room: ", spawn_room)
-	var spawn_x = spawn_room["x"] - 19
-	var spawn_y = spawn_room["y"] - 19
+	player.position = Vector3(pos.x, 0, pos.y)
+	live_entities[player] = pos
 	
-	player.position = Vector3(spawn_x, 0, spawn_y)
-	live_entities[player] = Vector2i(spawn_x,spawn_y)
+		# Add camera separately, allowing for rotation-independent smooth movement
+	player_camera = Camera3D.new()
+	player_camera.set_script(load("res://scripts/player/player_camera.gd"))
+	add_child(player_camera)
+	player_camera.init_player_camera(player)
 	
 func instantiate_starter_deck():
 	var card = Card.new("bsr1", "Bitshift Right 1", "test", CardFunctions.bsr1)
@@ -143,10 +187,6 @@ func _ready():
 	instantiate_floor()
 	print_debug("[Orchestrator] Floor instantiation finished.")
 	
-	print_debug("[Orchestrator] Spawning in PlayerController...")
-	instantiate_player_controller()
-	print_debug("[Orchestrator] PlayerController instantiation finished.")
-	
 	print_debug("[Orchestrator] Giving the player some cards...")
 	instantiate_starter_deck()
 	print_debug("[Orchestrator] Gave the player some cards.")
@@ -167,8 +207,14 @@ func _on_enemy_turn_triggered():
 	# Let all non-player entities take their turn...
 	for entity: Entity in get_tree().get_nodes_in_group("turn_listener"):
 		entity.adjacent_fightables = get_adjacent_fightables(entity)
+		
+		# Slow nearby entities down for player to understand better
+		if entity.position.distance_to(player.position) <= 4.0:
+			await get_tree().create_timer(0.3).timeout
+		
 		await entity.take_turn()
-		await get_tree().create_timer(0.3).timeout
+		
+		
 	
 	# After entities are done taking their turn, pass turn back to player.
 	player.adjacent_fightables = get_adjacent_fightables(player)
