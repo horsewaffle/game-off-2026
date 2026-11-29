@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dnwiely4vbrei"]
 
 [ext_resource type="Script" uid="uid://cyeqtp1hohnvn" path="res://scripts/orchestrator.gd" id="1_10dcs"]
-[ext_resource type="Material" uid="uid://bqo82xrcija68" path="res://assets/test_tex.tres" id="2_rcshh"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_hrkyq"]
 
@@ -10,14 +9,14 @@ script = ExtResource("1_10dcs")
 
 [node name="Floor" type="MeshInstance3D" parent="." unique_id=489857694]
 visible = false
-material_override = ExtResource("2_rcshh")
 mesh = SubResource("PlaneMesh_hrkyq")
-surface_material_override/0 = ExtResource("2_rcshh")
 
-[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=821788413]
-transform = Transform3D(1, 0, 0, 0, -0.047106393, 0.99888986, 0, -0.99888986, -0.047106393, 0, 25.897024, 4.861645)
-light_color = Color(1, 0.7118222, 0.49673498, 1)
-light_energy = 11.729
+[node name="AreaLight3D" type="AreaLight3D" parent="." unique_id=949160461]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2.899869, 0)
+light_color = Color(0.2606995, 0.09410348, 0.0126106655, 1)
+light_energy = 1.75
 shadow_enabled = true
-spot_range = 79.236
-spot_angle = 47.71
+shadow_blur = 0.219
+area_attenuation = 5.375
+area_normalize_energy = false
+area_size = Vector2(40, 40)
