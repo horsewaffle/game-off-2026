@@ -3,6 +3,7 @@ extends Entity
 
 signal enemy_turn_triggered
 signal camera_pos_updated(target_pos: Vector2i)
+signal attack_completed
 
 # Reference back to the Orchestrator for receiving signals
 var orchestrator: Orchestrator
@@ -89,6 +90,7 @@ func attack(entity: Entity):
 		var final_attack = AttackCalculator.calculate(self.fightable.attack, selected_cards)
 		entity.fightable.receive_damage(final_attack)
 		print("I dealt ", final_attack, " to ", entity)
+		attack_completed.emit()
 
 func take_turn():
 	can_take_action = not fightable.death_check()

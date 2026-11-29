@@ -30,3 +30,7 @@ func get_roster_size() -> int:
 
 func get_pool_size() -> int:
 	return pool.size()
+
+func return_card(card: Card) -> void:
+	if card in roster and card not in pool:
+		pool.append(card)

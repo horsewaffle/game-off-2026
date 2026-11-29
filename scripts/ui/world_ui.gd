@@ -20,6 +20,9 @@ var deck_button = $"PlayerUIBottom/DeckContainer/Button"
 @onready
 var floor_label: Label = $FloorLabel
 
+@onready
+var damage_label: Label = $DamagePanel/DamageLabel
+
 # TODO: Better way to propagate this than just passing it up?
 signal ui_attack_prepared(target_pos: Vector2i)
 
@@ -30,11 +33,14 @@ func init_stats(player_ref: PlayerController):
 	health_bar.max_value = player.fightable.max_health
 	health_bar.value = player.fightable.health
 	xp_bar.value = player.fightable.xp
+	damage_label.text = str(player.fightable.attack)
 	
 	player.fightable.health_updated.connect(_on_health_update)
 	
 	hand.selected_cards_updated.connect(_on_selected_cards_updated)
 
+	player.attack_completed.connect(hand.consume_selected_cards.bind(player.deck))
+	
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	attack_button.ui_attack_prepared.connect(_on_ui_attack_prepared)
@@ -65,6 +71,11 @@ func _on_health_update(new_health: int):
 
 func _on_selected_cards_updated(selected_cards: Array[Card]):
 	player.selected_cards = selected_cards
+	
+	var proposed_damage: int = AttackCalculator.calculate(player.fightable.attack, selected_cards)
+	damage_label.text = str(proposed_damage)
+
+
 
 func _on_card_drawn():
 	if hand.get_child_count() < player.max_hand_size:
