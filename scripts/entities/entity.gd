@@ -42,10 +42,10 @@ func end_turn():
 # allow it, handle the alternative action.
 # e.g. request a move to a tile where an Entity already is => attack instead
 # A lot of these are barebones as most Entities can't interact like the player can.
-func handle_turn_response(result, pos, pos_entity: Entity = null):
-	match(result):
+func handle_turn_response(result, pos, _pos_entity: Entity = null):
+	match(result.result):
 		MoveResult.MoveEnum.INTERACT_AND_MOVE:
-			move(pos)
+			await move(pos)
 		MoveResult.MoveEnum.INTERACT:
 			pass
 		MoveResult.MoveEnum.FAIL:

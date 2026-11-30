@@ -43,6 +43,13 @@ func set_target_orbited_position(pos: Vector3) -> void:
 	counter = 0
 	old_pos = position
 	target_pos = pos + offset
+
+func snap_to_player() -> void:
+	is_moving = false
+	counter = 0
+	position = player.position + offset
+	old_pos = position
+	target_pos = position
 	
 func _on_camera_pos_updated(target_cam_pos: Vector2i):
 	set_target_orbited_position(
