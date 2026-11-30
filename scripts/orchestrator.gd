@@ -1,35 +1,19 @@
 class_name Orchestrator
 extends Node3D
 
-signal floor_readied
-signal floor_finished
 signal floor_changed(floor_number: int)
 signal run_finished(floor_number: int)
-signal turn_response(fulfilled: bool, packet: Dictionary)
 
-const player_scene = preload("res://scenes/entities/player_character.tscn")
-const enemy_scene = preload("res://scenes/entities/enemy.tscn")
-const ui_scene = preload("res://scenes/ui/world_ui.tscn")
-const floor_scene = preload("res://scenes/floor.tscn")
 const stairs_scene = preload("res://scenes/stairs.tscn")
 const spawn_safe_distance: int = 4
 const neighbour_offsets = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 
-var player: PlayerController
-var player_camera: PlayerCamera
-var current_floor: Node3D
 var floor_number: int = 1
-var tile_grid: Array
-var rooms: Array
 var grid_offset: Vector2i
 var stairs_position: Vector2i
-var live_entities: Dictionary[Entity, Vector2i]
 var is_changing_floor: bool = false
 var enemy_turn_running: bool = false
 var run_ended: bool = false
-
-var map_generator = MapGenerator.new()
-
 
 func _ready():
 	add_child(map_generator)
@@ -40,39 +24,13 @@ func _ready():
 	instantiate_floor()
 
 
-func instantiate_floor():
-	is_changing_floor = true
-	player.can_take_action = false
-	var dungeon = map_generator.generate_map(40, "■", " ", 1, 20)
-	tile_grid = dungeon["grid"]
-	rooms = dungeon["rooms"]
-	grid_offset = Vector2i(tile_grid[0].size() / 2 - 1, tile_grid.size() / 2 - 1)
-
-	current_floor = floor_scene.instantiate()
-	add_child(current_floor)
-	place_player()
-
-	var reachable_tiles = get_reachable_tiles(live_entities[player])
-	instantiate_stairs(reachable_tiles)
-
-	var grid_map: GridMap = current_floor.get_node("GridMap")
-	grid_map.position += Vector3(0.5, 0, 0.5)
-	grid_map.build(tile_grid)
-
-	instantiate_enemies(reachable_tiles)
-	is_changing_floor = false
-
-	floor_changed.emit(floor_number)
-	floor_readied.emit()
-
-	player.adjacent_fightables = get_adjacent_fightables(player)
-	player.take_turn()
-
-
 func place_player():
+	print("HELLO")
 	var spawn_room: Dictionary = rooms.pick_random()
 	var spawn_position = map_generator.room_centre(spawn_room) - grid_offset
-
+	
+	print("[DEBUG]: SPAWN POSITION:", spawn_position)
+	
 	player.position = Vector3(spawn_position.x, 0, spawn_position.y)
 	live_entities[player] = spawn_position
 
@@ -150,16 +108,119 @@ func instantiate_enemy(pos: Vector2i):
 	current_floor.add_child(new_enemy)
 
 
+# The Orchestrator should be responsible for the game state. This includes:
+# - Instantiating the Floor that the player is on
+# - Spawning Entities onto that floor - including Enemies
+# - Passing game events around to their recipients - prompts to take their turn, attacks, etc.
+# The logic for these events can be delegated to child scripts, but the calls to actually perform them
+# should pass through the Orchestrator at least once.
+
+# Also, connect children to the Orchestrator using signals/groups/etc not direct code!
+# We don't know where each one will be in the Scene, so hardcoding paths is a recipe for disaster,
+# especially for one-to-many relationships with Nodes that may not persist, like Orchestrator:Enemy
+
+# ||=========================|| #
+# ||         SIGNALS         || #
+# ||=========================|| #
+
+# Emitted when a Floor is ready for gameplay, for the turn loop to start
+signal floor_readied
+
+# Emitted when a Floor is finished, to pause turn loop and begin cleanup/start new Floor instantiation
+signal floor_finished
+
+# Emitted in response to a request from an Entity
+signal turn_response(fulfilled: bool, packet: Dictionary)
+
+# ||=========================|| #
+# ||  GAME SPACE VARIABLES   || #
+# ||=========================|| #
+
+# Reference to the player controller. Should be empty until the Orchestrator instantiates the player
+const player_scene = preload("res://scenes/entities/player_character.tscn")
+var player
+var player_camera: Camera3D = null
+
+const enemy_scene = preload("res://scenes/entities/enemy.tscn")
+
+const ui_scene = preload("res://scenes/ui/world_ui.tscn")
+
+const floor_scene = preload("res://scenes/floor.tscn")
+
+# Reference to the current floor the game is on.
+var current_floor: Node3D
+
+# Grid of floor/wall tiles used to determine if a tile is traversible.
+var tile_grid: Array
+# References to all rooms in the generated floor, primarily for spawning player.
+var rooms: Array
+
+# Reference to all currently instantiated Entities and positions - this includes the PlayerController!
+var live_entities: Dictionary[Entity, Vector2i]
+
+# Reference to the map generating algorithm
+var map_generator = MapGenerator.new()
+
+
+# ||=========================|| #
+# || INSTANTIATION FUNCTIONS || #
+# ||=========================|| #
+
+# Wrapper function for instantiating a Floor when the player moves to it. This should:
+# - Generate the Floor geometry
+# - Spawn Entities into the Floor
+# - Move the generated Floor into the Game scene
+# - Spawn the PlayerController onto the Floor
+# - Emit a floor_readied signal when done, to signal beginning of gameplay
+func instantiate_floor():
+	is_changing_floor = true
+	player.can_take_action = false
+	var dungeon = map_generator.generate_map(40, "■", " ", 1, 20)
+	tile_grid = dungeon["grid"]
+	rooms = dungeon["rooms"]
+	grid_offset = Vector2i(tile_grid[0].size() / 2 - 1, tile_grid.size() / 2 - 1)
+
+	current_floor = floor_scene.instantiate()
+	add_child(current_floor)
+	place_player()
+
+	var reachable_tiles = get_reachable_tiles(live_entities[player])
+	instantiate_stairs(reachable_tiles)
+
+	var grid_map: GridMap = current_floor.get_node("GridMap")
+	grid_map.position += Vector3(0.5, 0, 0.5)
+	grid_map.build(tile_grid)
+
+	instantiate_enemies(reachable_tiles)
+	is_changing_floor = false
+
+	floor_changed.emit(floor_number)
+	floor_readied.emit()
+
+	player.adjacent_fightables = get_adjacent_fightables(player)
+	player.take_turn()
+
+# Wrapper function for spawning an Entity into the current Floor.
+func instantiate_entity():
+	pass
+
+# Wrapper function for instantiating the PlayerController
 func instantiate_player_controller():
 	player = player_scene.instantiate()
 	player.init_stats()
 	add_child(player)
+
 
 	player.turn_requested.connect(_on_turn_requested)
 	player.enemy_turn_triggered.connect(_on_enemy_turn_triggered)
 	player.fightable.dead.connect(_on_player_death)
 
 
+func instantiate_player_camera():
+	player_camera = PlayerCamera.new()
+	add_child(player_camera)
+	player_camera.init_player_camera(player)
+	
 func instantiate_starter_deck():
 	var card = Card.new("bsl1", "Bitshift Left 1", "test", CardFunctions.bsl1)
 	player.deck.add_to_roster(card)
@@ -178,13 +239,13 @@ func instantiate_starter_deck():
 	
 	player.deck.reset_deck()
 
-
-func instantiate_player_camera():
-	player_camera = PlayerCamera.new()
+	# Add camera separately, allowing for rotation-independent smooth movement
+	player_camera = Camera3D.new()
+	player_camera.set_script(load("res://scripts/player/player_camera.gd"))
 	add_child(player_camera)
 	player_camera.init_player_camera(player)
-
-
+	
+# Helper function for listening to UI signals
 func spawn_ui():
 	var ui_instance = ui_scene.instantiate()
 	add_child(ui_instance)

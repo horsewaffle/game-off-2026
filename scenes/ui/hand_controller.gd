@@ -1,5 +1,5 @@
 class_name HandController
-extends Panel
+extends NinePatchRect
 
 var selected_cards_ui: Array[CardUI]
 
@@ -42,4 +42,3 @@ func update_selected_cards():
 	for card in selected_cards_ui:
 		selected_cards.append(card.proxied_card)
 	selected_cards_updated.emit(selected_cards)
-

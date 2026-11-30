@@ -4,3 +4,7 @@
 .vscode/
 
 */*.tmp
+
+# Windows folder metadata
+desktop.ini
+Thumbs.db
