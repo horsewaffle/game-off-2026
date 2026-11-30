@@ -43,6 +43,8 @@ func take_turn():
 		var target_pos = Vector2i(position.x, position.z) + offset
 		look_at(Vector3(target_pos.x, 0, target_pos.y))
 		
+		end_turn()
+		
 		return
 	
 	if fightable == null:
@@ -61,7 +63,7 @@ func take_turn():
 func callback_pathfinding(next_pos: Vector2i):
 	look_at(Vector3(next_pos.x, 0, next_pos.y))
 	turn_requested.emit(self, next_pos, "move")
-  end_turn()
+	end_turn()
 
 
 func end_turn():

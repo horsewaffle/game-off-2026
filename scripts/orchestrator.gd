@@ -17,10 +17,6 @@ var run_ended: bool = false
 
 func _ready():
 	add_child(map_generator)
-	instantiate_player_controller()
-	instantiate_starter_deck()
-	instantiate_player_camera()
-	spawn_ui()
 	instantiate_floor()
 
 
@@ -103,6 +99,7 @@ func instantiate_enemy(pos: Vector2i):
 	new_enemy.position = Vector3(pos.x, 0, pos.y)
 	new_enemy.turn_requested.connect(_on_turn_requested)
 	new_enemy.xp_awarded.connect(player.gain_xp)
+	new_enemy.pathfind_to_player_requested.connect(_on_pathfind_to_player_requested)
 
 	live_entities[new_enemy] = pos
 	current_floor.add_child(new_enemy)
@@ -182,12 +179,29 @@ var map_generator = MapGenerator.new()
 func instantiate_floor():
 
 	is_changing_floor = true
-	player.can_take_action = false
+	
+	# Disable player action while floor loading
+	if player != null:
+		player.can_take_action = false
   
+	# Generate the floor, and build it into the GridMap
 	var dungeon = map_generator.generate_map(40, "■", " ", 1, 20)
 	tile_grid = dungeon["grid"]
 	rooms = dungeon["rooms"]
 	var temp_rooms: Array = dungeon["rooms"].duplicate()
+	
+	current_floor = floor_scene.instantiate()
+	
+	var grid_map: GridMap = current_floor.get_node("GridMap")
+	grid_map.build(tile_grid)
+	add_child(current_floor)
+	
+	# Set offset for converting from grid array to world co-ords
+	grid_offset = Vector2i(tile_grid[0].size() / 2, tile_grid.size() / 2)
+
+	# Offset the GridMap mesh such that the nodes in the grid are
+	# in the middle of their corresponding tiles.
+	grid_map.position -= Vector3(0.5, 0, 0.5)
 	
 	# Instantiate the a_star node graph
 	read_grid_into_pathfinding()
@@ -201,8 +215,6 @@ func instantiate_floor():
 	var exit_room = rooms.pick_random()
 	temp_rooms.erase(exit_room)
 	# instantiate_exit_room(exit_room)
-  current_floor = floor_scene.instantiate()
-	add_child(current_floor)
 
   # TODO: roll this into instantiate_exit_room
 	var reachable_tiles = get_reachable_tiles(live_entities[player])
@@ -212,34 +224,22 @@ func instantiate_floor():
 	for room in temp_rooms:
 		instantiate_room(room)
 	
-	add_child(floor_instance)
-	floor_instance.get_node("GridMap").build(tile_grid)
-	
-	var grid_map: GridMap = floor_instance.get_node("GridMap")
-  grid_offset = Vector2i(tile_grid[0].size() / 2 - 1, tile_grid.size() / 2 - 1)
-  grid_map.build(tile_grid)
-	
-	# Offset the actual map such that the nodes in the grid are in the middle of
-	# their corresponding tiles.
-	grid_map.position -= Vector3(0.5, 0, 0.5)
-	
-	print_debug("[Orchestrator] Floor instantiation finished.")
-	
-	print_debug("[Orchestrator] Giving the player some cards...")
+	# Give the player their starting deck
+	# TODO: Only do this on the first floor, load from inventory otherwise
 	instantiate_starter_deck()
-	print_debug("[Orchestrator] Gave the player some cards.")
 	
-	print_debug("[Orchestrator] Spawning UI...")
+	# Add the UI into the scene
 	spawn_ui()
-	print_debug("[Orchestrator] UI spawned.")
 	
-  is_changing_floor = false
+	# Floor generation complete. Pass control to the player and start the
+	# turn cycle.
+	is_changing_floor = false
   
 	floor_changed.emit(floor_number)
 	floor_readied.emit()
   
-  player.adjacent_fightables = get_adjacent_fightables(player)
-  player.take_turn()
+	player.adjacent_fightables = get_adjacent_fightables(player)
+	player.take_turn()
  
 
 
@@ -274,14 +274,6 @@ func instantiate_spawn_room(room: Dictionary):
 # Wrapper function for spawning an Entity into the current Floor.
 func instantiate_entity():
 	pass
-	
-func instantiate_enemy(pos: Vector2i):
-	var new_enemy: Entity = enemy_scene.instantiate()
-	add_child(new_enemy)
-	live_entities[new_enemy] = pos
-	new_enemy.position = Vector3(pos.x, 0, pos.y)
-	new_enemy.turn_requested.connect(_on_turn_requested)
-	new_enemy.pathfind_to_player_requested.connect(_on_pathfind_to_player_requested)
 
 
 
@@ -371,10 +363,9 @@ func _on_enemy_turn_triggered():
 		
 		await entity.take_turn()
 
-	# After entities are done taking their turn, pass turn back to player.
-	player.adjacent_fightables = get_adjacent_fightables(player)
-	player.take_turn()
+	enemy_turn_running = false
 
+	# After entities are done taking their turn, pass turn back to player.
 	if not run_ended:
 		player.adjacent_fightables = get_adjacent_fightables(player)
 		player.take_turn()
@@ -396,25 +387,25 @@ func _on_ui_attack_prepared(target_pos: Vector2i):
 
 
 func _on_turn_requested(entity: Entity, pos: Vector2i, action: String):
-  if is_changing_floor or run_ended or not live_entities.has(entity):
-    return
-  if action != "move" or not entity.can_take_action:
-    return
-  if entity == player:
-    player.can_take_action = false
-  elif not enemy_turn_running:
-    return
+	if is_changing_floor or run_ended or not live_entities.has(entity):
+		return
+	if action != "move" or not entity.can_take_action:
+		return
+	if entity == player:
+		player.can_take_action = false
+	elif not enemy_turn_running:
+		return
 
-  var result = process_move(entity, pos)
-  if result.result == MoveResult.MoveEnum.SUCCESS:
-    await entity.move(pos)
-  else:
-    await entity.handle_turn_response(result, pos, result.occupant)
+	var result = process_move(entity, pos)
+	if result.result == MoveResult.MoveEnum.SUCCESS:
+		await entity.move(pos)
+	else:
+		await entity.handle_turn_response(result, pos, result.occupant)
 
-  if entity == player and live_entities[player] == stairs_position:
-    advance_floor()
-    return
-  entity.end_turn()
+	if entity == player and live_entities[player] == stairs_position:
+		advance_floor()
+		return
+	entity.end_turn()
 
 func _on_pathfind_to_player_requested(entity: Entity):
 	var next_pos = a_star.get_point_path(live_entities[entity], live_entities[player]).get(1)
@@ -422,18 +413,17 @@ func _on_pathfind_to_player_requested(entity: Entity):
 			
 
 func process_move(entity: Entity, target: Vector2i) -> MoveResult:
+	
 	if not live_entities.has(entity):
 		return MoveResult.new(MoveResult.MoveEnum.FAIL)
 
 	var current_position = live_entities[entity]
-	var distance = (target - current_position).abs()
-
-	if distance.x + distance.y != 1 or not is_in_bounds(target):
+	if not is_in_bounds(target):
 		return MoveResult.new(MoveResult.MoveEnum.FAIL, current_position)
-		
+
 	if entity != player and target == stairs_position:
 		return MoveResult.new(MoveResult.MoveEnum.FAIL, current_position)
-
+	
 	if target in live_entities.values():
 		var occupant: Entity = live_entities.find_key(target)
 		if occupant.walkable:
@@ -442,7 +432,7 @@ func process_move(entity: Entity, target: Vector2i) -> MoveResult:
 			occupant.queue_free()
 			return MoveResult.new(MoveResult.MoveEnum.INTERACT_AND_MOVE, target, occupant)
 		return MoveResult.new(MoveResult.MoveEnum.INTERACT, current_position, occupant)
-
+		
 	live_entities[entity] = target
 	if entity is PlayerController:
 		var room = room_check(target)
@@ -462,14 +452,17 @@ func process_move(entity: Entity, target: Vector2i) -> MoveResult:
 
 
 func is_in_bounds(grid_position: Vector2i) -> bool:
+	# Grid array counts from 0->40, whereas co-ords count from -20->20
+
 	var offset_position = grid_position + grid_offset
-	if offset_position.x < 0 or offset_position.y < 0:
+	if (
+		tile_grid.size() <= offset_position.y 
+		or tile_grid[offset_position.y].size() <= offset_position.x
+	):
 		return false
-	if offset_position.y >= tile_grid.size():
-		return false
-	if offset_position.x >= tile_grid[offset_position.y].size():
-		return false
-	return tile_grid[offset_position.y][offset_position.x] in [" ", ">"]
+	return (
+		tile_grid[offset_position.y][offset_position.x] == " "
+	)
 
 
 func get_adjacent_fightables(entity: Entity) -> Array[Entity]:
