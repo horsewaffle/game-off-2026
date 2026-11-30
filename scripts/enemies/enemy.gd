@@ -1,11 +1,18 @@
 class_name Enemy
 extends Entity
 
+# Used for enemies to remain dormant until their room is activated
+var is_active: bool = false
+
 signal xp_awarded(amount: int)
 signal turn_finished
 
 var floor_number: int = 1
 
+
+signal pathfind_to_player_requested(
+	entity: Entity,
+)
 
 func _ready() -> void:
 	var health = FloorDifficulty.get_enemy_health(20, floor_number)
@@ -29,6 +36,17 @@ func on_interact_dead():
 
 
 func take_turn():
+	
+	if !is_active:
+		var offset = [Vector2i(1,0), Vector2i(0,1), Vector2i(-1,0), Vector2i(0,-1)].pick_random()
+		@warning_ignore("narrowing_conversion")
+		var target_pos = Vector2i(position.x, position.z) + offset
+		look_at(Vector3(target_pos.x, 0, target_pos.y))
+		
+		end_turn()
+		
+		return
+	
 	if fightable == null:
 		return
 
@@ -39,12 +57,13 @@ func take_turn():
 		target.fightable.receive_damage(self.fightable.attack)
 		end_turn()
 	else:
-		var offset = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].pick_random()
-		var target_pos = Vector2i(roundi(position.x), roundi(position.z)) + offset
-		look_at(Vector3(target_pos.x, 0, target_pos.y))
-		turn_requested.emit(self, target_pos, "move")
-		if can_take_action:
-			await turn_finished
+		pathfind_to_player_requested.emit(self)
+		
+		
+func callback_pathfinding(next_pos: Vector2i):
+	look_at(Vector3(next_pos.x, 0, next_pos.y))
+	turn_requested.emit(self, next_pos, "move")
+	end_turn()
 
 
 func end_turn():

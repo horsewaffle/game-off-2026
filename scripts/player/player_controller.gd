@@ -30,7 +30,6 @@ func init_stats():
 
 
 func _input(_event) -> void:
-	
 	# Logic for actions that are considered a turn - prevent user from getting
 	# more than one action per enemy turn by disabling input until all enemies
 	# are happy with their turn.
@@ -70,7 +69,6 @@ func handle_turn_response(result, pos, pos_entity: Entity = null):
 			pass
 			
 func move(target_pos: Vector2i):
-	
 	camera_pos_updated.emit(target_pos)
 	can_take_action = false
 
