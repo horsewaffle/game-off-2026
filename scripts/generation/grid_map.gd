@@ -57,7 +57,9 @@ func build(grid: Array) -> void:
 
 					# 16 is north, 0 east, 22 south, 10 west
 					set_cell_item(
-						Vector3i(x - offset_x, 0, y - offset_y), type,  orientation)
+						Vector3i(x - offset_x, 0, y - offset_y), type,  orientation
+					)
+
 						
 func get_neighbouring_air(grid: Array, x: int, y: int) -> String:
 	# NESW

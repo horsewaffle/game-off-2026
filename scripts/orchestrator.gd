@@ -52,6 +52,9 @@ var rooms: Array
 # Grid of floor/wall tiles used to determine if a tile is traversible.
 var tile_grid: Array
 
+# A* implementation for enemy pathfinding
+var a_star: AStarGrid2D
+
 # Reference to all currently instantiated Entities and positions - this includes the PlayerController!
 var live_entities: Dictionary[Entity, Vector2i]
 
@@ -75,6 +78,9 @@ func instantiate_floor():
 	tile_grid = dungeon["grid"]
 	rooms = dungeon["rooms"]
 	var temp_rooms: Array = dungeon["rooms"].duplicate()
+	
+	# Instantiate the a_star node graph
+	read_grid_into_pathfinding()
 	
 	# Pick a random room as the spawn room...
 	var spawn_room = rooms.pick_random()
@@ -140,6 +146,7 @@ func instantiate_enemy(pos: Vector2i):
 	live_entities[new_enemy] = pos
 	new_enemy.position = Vector3(pos.x, 0, pos.y)
 	new_enemy.turn_requested.connect(_on_turn_requested)
+	new_enemy.pathfind_to_player_requested.connect(_on_pathfind_to_player_requested)
 
 # Wrapper function for instantiating the PlayerController
 func instantiate_player_controller(pos: Vector2i):
@@ -243,7 +250,10 @@ func _on_turn_requested(entity: Entity, pos: Vector2i, action: String):
 			else:
 				await entity.handle_turn_response(result, pos, result.occupant)
 				entity.end_turn()
-			
+
+func _on_pathfind_to_player_requested(entity: Entity):
+	var next_pos = a_star.get_point_path(live_entities[entity], live_entities[player]).get(1)
+	entity.callback_pathfinding(next_pos)
 			
 func process_move(entity: Entity, target: Vector2i) -> MoveResult:
 	
@@ -262,9 +272,14 @@ func process_move(entity: Entity, target: Vector2i) -> MoveResult:
 		if room != null:
 			for turn_ent: Entity in get_tree().get_nodes_in_group("turn_listener"):
 				var pos = live_entities[turn_ent]
-				if (pos.x in range(room["x"]  - 20, room["x"] + room["width"]) and
-					pos.y in range(room["y"]  - 20, room["y"] + room["length"])
-					and turn_ent is Enemy):
+				var x1 = room["x"] - 20
+				var y1 = room["y"] - 20
+				
+				var x2 = x1 + room["width"] - 1
+				var y2 = y1 + room["length"] - 1
+				
+				if (pos.x >= x1 and pos.x <= x2
+					and pos.y >= y1 and pos.y <= y2):
 						turn_ent.is_active = true
 	return MoveResult.new(MoveResult.MoveEnum.SUCCESS, target)
 
@@ -303,3 +318,13 @@ func room_check(pos: Vector2i):
 		if pos.x in range(x1, x2) and pos.y in range(y1, y2):
 			return room
 	return null
+
+func read_grid_into_pathfinding():
+	a_star = AStarGrid2D.new()
+	a_star.region = Rect2i(-20, -20, 40, 40)
+	a_star.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	a_star.update()
+	for idx_y in range(tile_grid.size()):
+		for idx_x in range(tile_grid[0].size()):
+			if tile_grid[idx_y][idx_x] != " ":
+				a_star.set_point_solid(Vector2i(idx_x - 20, idx_y - 20))

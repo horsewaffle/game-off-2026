@@ -6,6 +6,10 @@ var is_active: bool = false
 
 signal xp_awarded(amount: int)
 
+signal pathfind_to_player_requested(
+	entity: Entity,
+)
+
 func _ready() -> void:
 	fightable = Fightable.new(20, 20, 5, 1, 20)
 	# (health, attack, defence, mult, xp)
@@ -41,10 +45,10 @@ func take_turn():
 		look_at(target.position)
 		target.fightable.receive_damage(self.fightable.attack)
 	else:
-		var offset = [Vector2i(1,0), Vector2i(0,1), Vector2i(-1,0), Vector2i(0,-1)].pick_random()
-		# the below is stationary mode. uncomment the below and comment the above if you want to disable enemy movement
-		#var offset = [Vector2i(0,0), Vector2i(0,0), Vector2i(0,0), Vector2i(0,0)].pick_random()
-		@warning_ignore("narrowing_conversion")
-		var target_pos = Vector2i(position.x, position.z) + offset
-		look_at(Vector3(target_pos.x, 0, target_pos.y))
-		turn_requested.emit(self, target_pos, "move")
+		pathfind_to_player_requested.emit(self)
+		
+		
+func callback_pathfinding(next_pos: Vector2i):
+	print("trying to move to ", next_pos)
+	look_at(Vector3(next_pos.x, 0, next_pos.y))
+	turn_requested.emit(self, next_pos, "move")
