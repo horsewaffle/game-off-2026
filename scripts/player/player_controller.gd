@@ -3,6 +3,7 @@ extends Entity
 
 signal enemy_turn_triggered
 signal camera_pos_updated(target_pos: Vector2i)
+signal attack_completed
 
 # Reference back to the Orchestrator for receiving signals
 var orchestrator: Orchestrator
@@ -41,13 +42,13 @@ func _input(_event) -> void:
 		if Input.is_action_just_pressed("MOVE_UP"):
 			rotation_container.set_rotation(Vector3(0, 0, 0))
 			request_tile(Vector2i(0, -1))
-		if Input.is_action_just_pressed("MOVE_DOWN"):
+		elif Input.is_action_just_pressed("MOVE_DOWN"):
 			rotation_container.set_rotation(Vector3(0, PI, 0))
 			request_tile(Vector2i(0, 1))
-		if Input.is_action_just_pressed("MOVE_LEFT"):
+		elif Input.is_action_just_pressed("MOVE_LEFT"):
 			rotation_container.set_rotation(Vector3(0, PI / 2, 0))
 			request_tile(Vector2i(-1, 0))
-		if Input.is_action_just_pressed("MOVE_RIGHT"):
+		elif Input.is_action_just_pressed("MOVE_RIGHT"):
 			rotation_container.set_rotation(Vector3(0, 3 * PI / 2, 0))
 			request_tile(Vector2i(1, 0))
 
@@ -62,7 +63,7 @@ func handle_turn_response(result, pos, pos_entity: Entity = null):
 		MoveResult.MoveEnum.INTERACT_AND_MOVE:
 			print("INTERACT_AND_MOVE")
 			interact(pos, pos_entity)
-			move(pos)
+			await move(pos)
 		MoveResult.MoveEnum.INTERACT:
 			interact(pos, pos_entity)
 		MoveResult.MoveEnum.FAIL:
@@ -77,7 +78,7 @@ func move(target_pos: Vector2i):
 
 func interact(pos: Vector2i, pos_entity: Entity = null):
 	if pos_entity == null:
-		pass
+		return
 		
 	if pos_entity.fightable != null:
 		attack(pos_entity)
@@ -89,14 +90,16 @@ func attack(entity: Entity):
 		var final_attack = AttackCalculator.calculate(self.fightable.attack, selected_cards)
 		entity.fightable.receive_damage(final_attack)
 		print("I dealt ", final_attack, " to ", entity)
+		attack_completed.emit()
 
 func take_turn():
-	can_take_action = true
+	can_take_action = not fightable.death_check()
 	
 func end_turn():
 	can_take_action = false
 	await get_tree().create_timer(0.3).timeout
-	enemy_turn_triggered.emit()
+	if not fightable.death_check():
+		enemy_turn_triggered.emit()
 
 func gain_xp(amount: int) -> void:
 	fightable.xp += amount

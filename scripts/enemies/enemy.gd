@@ -5,30 +5,35 @@ extends Entity
 var is_active: bool = false
 
 signal xp_awarded(amount: int)
+signal turn_finished
+
+var floor_number: int = 1
+
 
 signal pathfind_to_player_requested(
 	entity: Entity,
 )
 
 func _ready() -> void:
-	fightable = Fightable.new(20, 20, 5, 1, 20)
-	# (health, attack, defence, mult, xp)
-	
+	var health = FloorDifficulty.get_enemy_health(20, floor_number)
+	var attack_power = FloorDifficulty.get_enemy_attack(20, floor_number)
+	fightable = Fightable.new(health, attack_power, 5, 1, 20)
 	fightable.dead.connect(_on_death)
 	$"Enemy/HealthBar".initialise_health_bar()
-	
 	self.on_interact = on_interact_dead
-	
+
+
 func _on_death() -> void:
-	print(self, " died!")
 	xp_awarded.emit(fightable.xp)
 	self.fightable = null
 	self.searchable = Searchable.new(["stick"])
 	self.walkable = true
 	remove_from_group("turn_listener")
-	
+
+
 func on_interact_dead():
 	return searchable
+
 
 func take_turn():
 	
@@ -40,15 +45,25 @@ func take_turn():
 		
 		return
 	
+	if fightable == null:
+		return
+
+	can_take_action = true
 	if adjacent_fightables.size() > 0:
 		var target = adjacent_fightables.pick_random()
 		look_at(target.position)
 		target.fightable.receive_damage(self.fightable.attack)
+		end_turn()
 	else:
 		pathfind_to_player_requested.emit(self)
 		
 		
 func callback_pathfinding(next_pos: Vector2i):
-	print("trying to move to ", next_pos)
 	look_at(Vector3(next_pos.x, 0, next_pos.y))
 	turn_requested.emit(self, next_pos, "move")
+  end_turn()
+
+
+func end_turn():
+	can_take_action = false
+	turn_finished.emit()

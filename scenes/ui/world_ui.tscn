@@ -54,6 +54,13 @@ texture_filter = 3
 diffuse_texture = ExtResource("7_l8y2u")
 texture_filter = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sfeay"]
+bg_color = Color(0.13333334, 0.13333334, 0.13333334, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="WorldUi" type="Control" unique_id=232719834]
 layout_mode = 3
 anchors_preset = 15
@@ -246,5 +253,34 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 40
 text = "ATTACK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FloorLabel" type="Label" parent="." unique_id=952448413]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 430.0
+offset_bottom = 60.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 24
+text = "Floor 1"
+
+[node name="DamagePanel" type="Panel" parent="." unique_id=527556081]
+layout_mode = 0
+offset_left = 773.0
+offset_top = 424.0
+offset_right = 862.0
+offset_bottom = 504.0
+
+[node name="DamageLabel" type="Label" parent="DamagePanel" unique_id=36747046]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 83.0
+offset_bottom = 75.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_sfeay")
 horizontal_alignment = 1
 vertical_alignment = 1
