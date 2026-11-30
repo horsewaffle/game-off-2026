@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://dmmrvji1wd2fw" path="res://assets/sprites/card-back-hover.png" id="5_00kbf"]
 [ext_resource type="Texture2D" uid="uid://q1k6hn5veyus" path="res://assets/sprites/card-back-pressed.png" id="5_l8y2u"]
 [ext_resource type="Texture2D" uid="uid://bp8sob8dfviq5" path="res://assets/sprites/attack-bg.png" id="7_l8y2u"]
+[ext_resource type="Texture2D" uid="uid://dssay3r8vlqy2" path="res://assets/sprites/bar-xp.png" id="10_bbfi5"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_q8qiq"]
 diffuse_texture = ExtResource("2_vbide")
@@ -49,6 +50,14 @@ Button/styles/pressed = SubResource("StyleBoxTexture_bbfi5")
 [sub_resource type="CanvasTexture" id="CanvasTexture_0xctl"]
 diffuse_texture = ExtResource("3_o25w2")
 texture_filter = 3
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_rv7sn"]
+diffuse_texture = ExtResource("10_bbfi5")
+texture_filter = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_n3ym3"]
+texture = SubResource("CanvasTexture_rv7sn")
+axis_stretch_horizontal = 1
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_50pn3"]
 diffuse_texture = ExtResource("7_l8y2u")
@@ -202,6 +211,7 @@ custom_minimum_size = Vector2(200, 30)
 custom_maximum_size = Vector2(200, 30)
 layout_mode = 2
 theme = ExtResource("1_7t1tj")
+theme_override_styles/fill = SubResource("StyleBoxTexture_n3ym3")
 show_percentage = false
 
 [node name="AttackButton" type="Button" parent="." unique_id=619115391]
