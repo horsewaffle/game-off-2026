@@ -8,7 +8,7 @@ var defence: int
 var mult: float
 var xp: int
 
-signal health_updated(new_health: int)
+signal health_updated(new_health: int, diff: int, is_damage: bool)
 signal dead
 
 func _init(
@@ -38,7 +38,7 @@ func receive_damage(amount: int):
 	self.health -= min(self.health, processed_amount)
 	print(self.health, " remaining")
 	
-	health_updated.emit(self.health)
+	health_updated.emit(self.health, processed_amount, true)
 	if death_check():
 		dead.emit()
 

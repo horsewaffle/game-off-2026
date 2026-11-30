@@ -14,11 +14,14 @@ signal pathfind_to_player_requested(
 	entity: Entity,
 )
 
+const damage_particle: PackedScene = preload("res://scenes/ui/damage_particle.tscn")
+
 func _ready() -> void:
 	var health = FloorDifficulty.get_enemy_health(20, floor_number)
 	var attack_power = FloorDifficulty.get_enemy_attack(20, floor_number)
 	fightable = Fightable.new(health, attack_power, 5, 1, 20)
 	fightable.dead.connect(_on_death)
+	fightable.health_updated.connect(_on_health_updated)
 	$"Enemy/HealthBar".initialise_health_bar()
 	self.on_interact = on_interact_dead
 
@@ -69,3 +72,11 @@ func callback_pathfinding(next_pos: Vector2i):
 func end_turn():
 	can_take_action = false
 	turn_finished.emit()
+
+func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
+	var particle: DamageParticle = damage_particle.instantiate()
+	var colour = Color.RED
+	if !is_damage:
+		colour = Color.GREEN
+	particle.init_particle(str(diff), colour, self.position + Vector3(0, 1.6, 0), Vector3(randf_range(-1, 1), 1.8, randf_range(-1, 1)), 3)
+	add_sibling(particle)

@@ -35,7 +35,7 @@ func init_stats(player_ref: PlayerController):
 	xp_bar.value = player.fightable.xp
 	damage_label.text = str(player.fightable.attack)
 	
-	player.fightable.health_updated.connect(_on_health_update)
+	player.fightable.health_updated.connect(_on_health_updated)
 	
 	hand.selected_cards_updated.connect(_on_selected_cards_updated)
 
@@ -65,7 +65,7 @@ func _on_enemy_turn_triggered():
 	attack_button.on_player_turn_taken()
 	xp_bar.value = player.fightable.xp
 	
-func _on_health_update(new_health: int):
+func _on_health_updated(new_health: int, _diff: int, _is_damage: bool):
 	health_bar.max_value = player.fightable.max_health
 	health_bar.value = new_health
 
