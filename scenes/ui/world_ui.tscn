@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://q1k6hn5veyus" path="res://assets/sprites/card-back-pressed.png" id="5_l8y2u"]
 [ext_resource type="Texture2D" uid="uid://bp8sob8dfviq5" path="res://assets/sprites/attack-bg.png" id="7_l8y2u"]
 [ext_resource type="Texture2D" uid="uid://dssay3r8vlqy2" path="res://assets/sprites/bar-xp.png" id="10_bbfi5"]
+[ext_resource type="Texture2D" uid="uid://cc2vmn11vh23t" path="res://assets/sprites/icon_attack.png" id="13_f5x7g"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_q8qiq"]
 diffuse_texture = ExtResource("2_vbide")
@@ -61,6 +62,10 @@ axis_stretch_horizontal = 1
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_50pn3"]
 diffuse_texture = ExtResource("7_l8y2u")
+texture_filter = 3
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_v46vh"]
+diffuse_texture = ExtResource("13_f5x7g")
 texture_filter = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sfeay"]
@@ -216,15 +221,15 @@ show_percentage = false
 
 [node name="AttackButton" type="Button" parent="." unique_id=619115391]
 self_modulate = Color(0.59, 0, 0.009833183, 1)
-custom_maximum_size = Vector2(270, 70)
+custom_maximum_size = Vector2(80, 80)
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -275.0
-offset_top = -220.0
+offset_left = -85.0
+offset_top = -230.0
 offset_right = -5.0
 offset_bottom = -150.0
 grow_horizontal = 0
@@ -240,10 +245,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -275.0
-offset_top = -75.0
-offset_right = 5.0
-offset_bottom = 5.0
+offset_left = -80.0
+offset_top = -80.0
 grow_horizontal = 0
 grow_vertical = 0
 texture = SubResource("CanvasTexture_50pn3")
@@ -254,17 +257,20 @@ patch_margin_bottom = 20
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[node name="AttackButtonLabel" type="Label" parent="AttackButton" unique_id=1781488362]
+[node name="TextureRect" type="TextureRect" parent="AttackButton" unique_id=2010687494]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.5
+offset_top = -12.5
+offset_right = 12.5
+offset_bottom = 12.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 40
-text = "ATTACK"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = SubResource("CanvasTexture_v46vh")
 
 [node name="FloorLabel" type="Label" parent="." unique_id=952448413]
 layout_mode = 0
