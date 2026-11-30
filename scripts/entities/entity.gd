@@ -16,6 +16,9 @@ var can_take_action = false
 # Set by Orchestrator every turn with list of valid attack targets
 var adjacent_fightables: Array[Entity] = []
 
+@onready
+var anim_player = find_child("AnimationPlayer")
+
 var on_interact: Callable = Callable()
 var fightable: Fightable = null
 var searchable: Searchable = null
@@ -53,16 +56,22 @@ func handle_turn_response(result, pos, _pos_entity: Entity = null):
 
 func move(target_pos: Vector2i):
 	
-	var anim_player = find_child("AnimationPlayer")
+	
 	
 	if anim_player != null:
 		anim_player.play("move")
 		await anim_player.animation_finished
 		anim_player.stop()
+		
+	var move_particle = find_child("MovementParticles")
+	if move_particle != null:
+		move_particle.emitting = true
 	self.position = Vector3(target_pos.x, 0, target_pos.y)
 
 func interact(_pos: Vector2i, _pos_entity: Entity = null):
 	pass
 	
-func attack(entity: Entity):
-	pass
+func attack(_entity: Entity):
+	if anim_player != null:
+		anim_player.play("attack")
+		await anim_player.animation_finished

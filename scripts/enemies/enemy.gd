@@ -9,6 +9,7 @@ signal turn_finished
 
 var floor_number: int = 1
 
+var anim: AnimationPlayer
 
 signal pathfind_to_player_requested(
 	entity: Entity,
@@ -24,6 +25,8 @@ func _ready() -> void:
 	fightable.health_updated.connect(_on_health_updated)
 	$"Enemy/HealthBar".initialise_health_bar()
 	self.on_interact = on_interact_dead
+	
+	anim = find_child("AnimationPlayer")
 
 
 func _on_death() -> void:
@@ -42,10 +45,6 @@ func take_turn():
 	
 	if !is_active:
 		find_child("InactiveParticles").emitting = true
-		var offset = [Vector2i(1,0), Vector2i(0,1), Vector2i(-1,0), Vector2i(0,-1)].pick_random()
-		@warning_ignore("narrowing_conversion")
-		var target_pos = Vector2i(position.x, position.z) + offset
-		look_at(Vector3(target_pos.x, 0, target_pos.y))
 		
 		end_turn()
 		
@@ -61,6 +60,7 @@ func take_turn():
 		var target = adjacent_fightables.pick_random()
 		look_at(target.position)
 		target.fightable.receive_damage(self.fightable.attack)
+		attack(target)
 		end_turn()
 	else:
 		pathfind_to_player_requested.emit(self)
@@ -85,6 +85,5 @@ func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
 		is_active = true
 	particle.init_particle(str(diff), colour, self.position + Vector3(0, 1.6, 0), Vector3(randf_range(-1, 1), 1.8, randf_range(-1, 1)), 3)
 	add_sibling(particle)
-	var anim = find_child("AnimationPlayer")
 	if anim != null:
 		anim.play("hurt")

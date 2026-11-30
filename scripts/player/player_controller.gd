@@ -92,6 +92,7 @@ func attack(entity: Entity):
 		entity.fightable.receive_damage(final_attack)
 		print("I dealt ", final_attack, " to ", entity)
 		attack_completed.emit()
+	await super(entity)
 
 func take_turn():
 	can_take_action = not fightable.death_check()

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cbmes3pgcbs1c" path="res://scripts/player/player_controller.gd" id="1_bhjyr"]
 [ext_resource type="ArrayMesh" uid="uid://by2newvjo4qf5" path="res://assets/sprites/wizard.fbx" id="2_w5kve"]
+[ext_resource type="Texture2D" uid="uid://d1ram0prt2x0u" path="res://assets/sprites/particle-dust.png" id="3_pjcwr"]
 
 [sub_resource type="Animation" id="Animation_bhjyr"]
 length = 0.001
@@ -24,6 +25,16 @@ tracks/1/keys = {
 "update": 1,
 "values": [null]
 }
+
+[sub_resource type="Animation" id="Animation_30tie"]
+length = 0.2
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.1, 1, 0, 0.65, -0.8, 0.13333334, 1, 0, 0.5, -0.8, 0.2, 1, 0, 0.5, 0)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w5kve"]
 resource_name = "Voxel Model Voxels"
@@ -70,9 +81,30 @@ tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.15, 1, 0, 1, -0.5, 0.3, 1,
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_pjcwr"]
 _data = {
 &"RESET": SubResource("Animation_bhjyr"),
+&"attack": SubResource("Animation_30tie"),
 &"hurt": SubResource("Animation_pjcwr"),
 &"move": SubResource("Animation_w5kve")
 }
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_30tie"]
+lifetime_randomness = 1.0
+direction = Vector3(0, 0, 1)
+spread = 180.0
+flatness = 0.977
+initial_velocity_min = 0.79999995
+initial_velocity_max = 3.3999999
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xv5ed"]
+transparency = 1
+albedo_color = Color(1.9673254, 1.9673254, 1.9673254, 1)
+albedo_texture = ExtResource("3_pjcwr")
+texture_filter = 2
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_cy8e0"]
+material = SubResource("StandardMaterial3D_xv5ed")
+size = Vector2(0.2, 0.2)
 
 [node name="PlayerCharacter" type="Node3D" unique_id=623408679]
 script = ExtResource("1_bhjyr")
@@ -96,3 +128,14 @@ light_energy = 0.333
 shadow_enabled = true
 omni_range = 1.61
 omni_attenuation = 0.21
+
+[node name="MovementParticles" type="GPUParticles3D" parent="." unique_id=789755236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14878222, 0)
+emitting = false
+amount = 15
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_30tie")
+draw_pass_1 = SubResource("QuadMesh_cy8e0")
