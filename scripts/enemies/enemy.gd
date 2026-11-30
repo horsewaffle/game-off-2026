@@ -41,6 +41,7 @@ func on_interact_dead():
 func take_turn():
 	
 	if !is_active:
+		find_child("InactiveParticles").emitting = true
 		var offset = [Vector2i(1,0), Vector2i(0,1), Vector2i(-1,0), Vector2i(0,-1)].pick_random()
 		@warning_ignore("narrowing_conversion")
 		var target_pos = Vector2i(position.x, position.z) + offset
@@ -49,6 +50,8 @@ func take_turn():
 		end_turn()
 		
 		return
+		
+	find_child("InactiveParticles").emitting = false
 	
 	if fightable == null:
 		return
@@ -78,5 +81,10 @@ func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
 	var colour = Color.RED
 	if !is_damage:
 		colour = Color.GREEN
+	else:
+		is_active = true
 	particle.init_particle(str(diff), colour, self.position + Vector3(0, 1.6, 0), Vector3(randf_range(-1, 1), 1.8, randf_range(-1, 1)), 3)
 	add_sibling(particle)
+	var anim = find_child("AnimationPlayer")
+	if anim != null:
+		anim.play("hurt")

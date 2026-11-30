@@ -1,6 +1,8 @@
 class_name PlayerController
 extends Entity
 
+const damage_particle = preload("res://scenes/ui/damage_particle.tscn")
+
 signal enemy_turn_triggered
 signal camera_pos_updated(target_pos: Vector2i)
 signal attack_completed
@@ -26,6 +28,7 @@ var rotation_container: Node3D = $PlayerRotationContainer
 func init_stats():
 	# (max health, attack, defence, mult, xp)
 	self.fightable = Fightable.new(200, 5, 10, 2.0, 0)
+	self.fightable.health_updated.connect(_on_health_updated)
 	deck = Deck.new([])
 
 
@@ -102,5 +105,16 @@ func end_turn():
 func gain_xp(amount: int) -> void:
 	fightable.xp += amount
 	print(amount, "xp added! I now have ", fightable.xp, " xp!")
+	
+func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
+	var particle: DamageParticle = damage_particle.instantiate()
+	var colour = Color.RED
+	if !is_damage:
+		colour = Color.GREEN
+	particle.init_particle(str(diff), colour, self.position, Vector3(randf_range(-1, 1), 1.8, randf_range(-1, 1)), 3)
+	add_sibling(particle)
+	var anim = find_child("AnimationPlayer")
+	if anim != null:
+		anim.play("hurt")
 
 	

@@ -12,6 +12,49 @@ tracks/0/path = NodePath(".")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:material_override")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [null]
+}
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w5kve"]
+resource_name = "Voxel Model Voxels"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+emission_enabled = true
+emission = Color(0.7326264, 0, 0.026887763, 1)
+emission_energy_multiplier = 1.28
+
+[sub_resource type="Animation" id="Animation_pjcwr"]
+resource_name = "hurt"
+length = 0.15
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.0375, 1, 0.2, 0.5, 0, 0.06666667, 1, -0.15, 0.5, 0, 0.1, 1, 0.1, 0.5, 0, 0.15, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:material_override")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("StandardMaterial3D_w5kve"), null]
+}
 
 [sub_resource type="Animation" id="Animation_w5kve"]
 resource_name = "move"
@@ -27,6 +70,7 @@ tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.15, 1, 0, 1, -0.5, 0.3, 1,
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_pjcwr"]
 _data = {
 &"RESET": SubResource("Animation_bhjyr"),
+&"hurt": SubResource("Animation_pjcwr"),
 &"move": SubResource("Animation_w5kve")
 }
 

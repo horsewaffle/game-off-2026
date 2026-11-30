@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://bdn4vsm6xhyes" path="res://scenes/health_bar.gd" id="2_md0e3"]
 [ext_resource type="Texture2D" uid="uid://cvwgnq7g6j88a" path="res://assets/sprites/bar-health.png" id="3_hlb8m"]
 [ext_resource type="ArrayMesh" uid="uid://1p7r5vsmrose" path="res://assets/sprites/skeleton.fbx" id="3_ktqfp"]
+[ext_resource type="Texture2D" uid="uid://ci6snkuxa1s5m" path="res://assets/sprites/bubble.png" id="7_4fpkd"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_nd30s"]
 diffuse_texture = ExtResource("2_jr1g6")
@@ -31,6 +32,47 @@ tracks/0/path = NodePath(".")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MeshInstance3D:material_overlay")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [null]
+}
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pjcwr"]
+albedo_color = Color(0.7955756, 0, 0, 1)
+emission_enabled = true
+emission = Color(0.7202103, 0, 0, 1)
+emission_energy_multiplier = 3.13
+
+[sub_resource type="Animation" id="Animation_hlb8m"]
+resource_name = "hurt"
+length = 0.15
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.0375, 1, 0.2, 0.5, 0, 0.06666667, 1, -0.15, 0.5, 0, 0.1, 1, 0.1, 0.5, 0, 0.15, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MeshInstance3D:material_overlay")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("StandardMaterial3D_pjcwr"), null]
+}
 
 [sub_resource type="Animation" id="Animation_w5kve"]
 resource_name = "move"
@@ -46,8 +88,26 @@ tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.15, 1, 0, 1, -0.5, 0.3, 1,
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_pjcwr"]
 _data = {
 &"RESET": SubResource("Animation_bhjyr"),
+&"hurt": SubResource("Animation_hlb8m"),
 &"move": SubResource("Animation_w5kve")
 }
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_s5t7h"]
+direction = Vector3(0, 1, 0)
+spread = 19.432
+initial_velocity_min = 0.29999998
+initial_velocity_max = 0.59999996
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0i8kk"]
+transparency = 1
+albedo_texture = ExtResource("7_4fpkd")
+texture_filter = 2
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_e8ovd"]
+material = SubResource("StandardMaterial3D_0i8kk")
+size = Vector2(0.2, 0.2)
 
 [node name="EnemyRoot" type="Node3D" unique_id=773698424 groups=["turn_listener"]]
 script = ExtResource("1_7p1mj")
@@ -74,3 +134,11 @@ libraries/ = SubResource("AnimationLibrary_pjcwr")
 transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.1855694e-08, 0, 0, 0)
 mesh = ExtResource("3_ktqfp")
 skeleton = NodePath("")
+
+[node name="InactiveParticles" type="GPUParticles3D" parent="Enemy" unique_id=931018301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33797246, -0.032788515)
+amount = 2
+amount_ratio = 0.3686
+randomness = 0.24
+process_material = SubResource("ParticleProcessMaterial_s5t7h")
+draw_pass_1 = SubResource("QuadMesh_e8ovd")
