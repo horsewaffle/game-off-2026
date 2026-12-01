@@ -37,10 +37,8 @@ func receive_damage(amount: int):
 	# This will subtract the defence from the incoming attack,
 	# but the damage blocked is capped at half of the incoming attack damage
 	var processed_amount = amount - min(self.defence, amount / 2)
-	print("received ", processed_amount, " damage")
-	
+
 	self.health -= min(self.health, processed_amount)
-	print(self.health, " remaining")
 	
 	health_updated.emit(self.health, processed_amount, true)
 	if death_check():

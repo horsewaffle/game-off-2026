@@ -19,6 +19,9 @@ var adjacent_fightables: Array[Entity] = []
 @onready
 var anim_player = find_child("AnimationPlayer")
 
+var attack_audio
+var step_audio
+
 var on_interact: Callable = Callable()
 var fightable: Fightable = null
 var searchable: Searchable = null
@@ -63,6 +66,9 @@ func move(target_pos: Vector2i):
 		await anim_player.animation_finished
 		anim_player.stop()
 		
+	if step_audio != null:
+		step_audio.play()
+		
 	var move_particle = find_child("MovementParticles")
 	if move_particle != null:
 		move_particle.emitting = true
@@ -72,6 +78,11 @@ func interact(_pos: Vector2i, _pos_entity: Entity = null):
 	pass
 	
 func attack(_entity: Entity):
+		
 	if anim_player != null:
 		anim_player.play("attack")
 		await anim_player.animation_finished
+		anim_player.stop()
+	
+	if attack_audio != null:
+		attack_audio.play()

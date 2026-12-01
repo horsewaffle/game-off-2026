@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://cbmes3pgcbs1c" path="res://scripts/player/player_controller.gd" id="1_bhjyr"]
 [ext_resource type="ArrayMesh" uid="uid://by2newvjo4qf5" path="res://assets/sprites/wizard.fbx" id="2_w5kve"]
 [ext_resource type="Texture2D" uid="uid://d1ram0prt2x0u" path="res://assets/sprites/particle-dust.png" id="3_pjcwr"]
+[ext_resource type="AudioStream" uid="uid://c6iahvki4w3fw" path="res://assets/sounds/step.wav" id="4_xv5ed"]
+[ext_resource type="AudioStream" uid="uid://bvg6p38o5fwli" path="res://assets/sounds/attack.wav" id="5_cy8e0"]
 
 [sub_resource type="Animation" id="Animation_bhjyr"]
 length = 0.001
@@ -107,6 +109,18 @@ billboard_mode = 1
 material = SubResource("StandardMaterial3D_xv5ed")
 size = Vector2(0.2, 0.2)
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_hrkyq"]
+playback_mode = 1
+random_pitch = 1.3500379
+streams_count = 1
+stream_0/stream = ExtResource("4_xv5ed")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_0xctl"]
+playback_mode = 1
+random_pitch = 1.1372768
+streams_count = 1
+stream_0/stream = ExtResource("5_cy8e0")
+
 [node name="PlayerCharacter" type="Node3D" unique_id=623408679]
 script = ExtResource("1_bhjyr")
 metadata/_custom_type_script = "uid://cbmes3pgcbs1c"
@@ -140,3 +154,9 @@ explosiveness = 1.0
 randomness = 1.0
 process_material = SubResource("ParticleProcessMaterial_30tie")
 draw_pass_1 = SubResource("QuadMesh_cy8e0")
+
+[node name="StepPlayer" type="AudioStreamPlayer3D" parent="." unique_id=2105259892]
+stream = SubResource("AudioStreamRandomizer_hrkyq")
+
+[node name="AttackPlayer" type="AudioStreamPlayer3D" parent="." unique_id=357916335]
+stream = SubResource("AudioStreamRandomizer_0xctl")

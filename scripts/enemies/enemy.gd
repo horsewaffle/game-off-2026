@@ -60,7 +60,7 @@ func take_turn():
 		var target = adjacent_fightables.pick_random()
 		look_at(target.position)
 		target.fightable.receive_damage(self.fightable.attack)
-		attack(target)
+		await attack(target)
 		end_turn()
 	else:
 		pathfind_to_player_requested.emit(self)
