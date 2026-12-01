@@ -349,6 +349,7 @@ func advance_floor():
 	
 
 	player.can_take_action = false
+	player.fightable.health = player.fightable.max_health
 	floor_finished.emit()
 	live_entities.clear()
 	
