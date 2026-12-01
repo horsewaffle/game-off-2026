@@ -124,10 +124,14 @@ func _on_xp_updated(new_xp: int):
 		stats_anim.stop()
 
 func _on_selected_cards_updated(selected_cards: Array[Card]):
+
 	player.selected_cards = selected_cards
 	
 	var proposed_damage: int = AttackCalculator.calculate(player.fightable.attack, selected_cards)
 	update_attack_value(proposed_damage)
+
+	# On selected cards removed, refresh hand positions
+	deck_button.update_card_poses_in_hand()
 
 
 
