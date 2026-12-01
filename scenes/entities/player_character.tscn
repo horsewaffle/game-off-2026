@@ -1,0 +1,191 @@
+[gd_scene format=3 uid="uid://sfqupeecu2gv"]
+
+[ext_resource type="Script" uid="uid://cbmes3pgcbs1c" path="res://scripts/player/player_controller.gd" id="1_bhjyr"]
+[ext_resource type="ArrayMesh" uid="uid://by2newvjo4qf5" path="res://assets/sprites/wizard.fbx" id="2_w5kve"]
+[ext_resource type="Texture2D" uid="uid://d1ram0prt2x0u" path="res://assets/sprites/particle-dust.png" id="3_pjcwr"]
+[ext_resource type="AudioStream" uid="uid://c6iahvki4w3fw" path="res://assets/sounds/step.wav" id="4_xv5ed"]
+[ext_resource type="AudioStream" uid="uid://bvg6p38o5fwli" path="res://assets/sounds/attack.wav" id="5_cy8e0"]
+[ext_resource type="Texture2D" uid="uid://cbpabqwxdk3kf" path="res://assets/sprites/icon_xp.png" id="6_cy8e0"]
+
+[sub_resource type="Animation" id="Animation_bhjyr"]
+length = 0.001
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:material_override")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [null]
+}
+
+[sub_resource type="Animation" id="Animation_30tie"]
+resource_name = "attack"
+length = 0.2
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.1, 1, 0, 0.65, -0.8, 0.13333334, 1, 0, 0.5, -0.8, 0.2, 1, 0, 0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w5kve"]
+resource_name = "Voxel Model Voxels"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+emission_enabled = true
+emission = Color(0.7326264, 0, 0.026887763, 1)
+emission_energy_multiplier = 1.28
+
+[sub_resource type="Animation" id="Animation_pjcwr"]
+resource_name = "hurt"
+length = 0.15
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.0375, 1, 0.2, 0.5, 0, 0.06666667, 1, -0.15, 0.5, 0, 0.1, 1, 0.1, 0.5, 0, 0.15, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:material_override")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("StandardMaterial3D_w5kve"), null]
+}
+
+[sub_resource type="Animation" id="Animation_w5kve"]
+resource_name = "move"
+length = 0.3
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.15, 1, 0, 1, -0.5, 0.3, 1, 0, 0.5, -1)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_pjcwr"]
+_data = {
+&"RESET": SubResource("Animation_bhjyr"),
+&"attack": SubResource("Animation_30tie"),
+&"hurt": SubResource("Animation_pjcwr"),
+&"move": SubResource("Animation_w5kve")
+}
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_30tie"]
+lifetime_randomness = 1.0
+direction = Vector3(0, 0, 1)
+spread = 180.0
+flatness = 0.977
+initial_velocity_min = 0.79999995
+initial_velocity_max = 3.3999999
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xv5ed"]
+transparency = 1
+albedo_color = Color(1.9673254, 1.9673254, 1.9673254, 1)
+albedo_texture = ExtResource("3_pjcwr")
+texture_filter = 2
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_cy8e0"]
+material = SubResource("StandardMaterial3D_xv5ed")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_hrkyq"]
+playback_mode = 1
+random_pitch = 1.3500379
+streams_count = 1
+stream_0/stream = ExtResource("4_xv5ed")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_0xctl"]
+playback_mode = 1
+random_pitch = 1.1372768
+streams_count = 1
+stream_0/stream = ExtResource("5_cy8e0")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fniwa"]
+angle_min = -720.0
+angle_max = 720.0
+spread = 180.0
+initial_velocity_min = 2.0
+initial_velocity_max = 2.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y5ukg"]
+transparency = 1
+albedo_texture = ExtResource("6_cy8e0")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_hrkyq"]
+material = SubResource("StandardMaterial3D_y5ukg")
+size = Vector2(0.2, 0.2)
+
+[node name="PlayerCharacter" type="Node3D" unique_id=623408679]
+script = ExtResource("1_bhjyr")
+metadata/_custom_type_script = "uid://cbmes3pgcbs1c"
+
+[node name="PlayerRotationContainer" type="Node3D" parent="." unique_id=611672457]
+
+[node name="PlayerModel" type="MeshInstance3D" parent="PlayerRotationContainer" unique_id=166177047]
+transform = Transform3D(-2.1855692e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, -2.1855692e-08, 0, 0.5, 0)
+mesh = ExtResource("2_w5kve")
+skeleton = NodePath("../..")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="PlayerRotationContainer/PlayerModel" unique_id=65962496]
+root_motion_local = true
+libraries/ = SubResource("AnimationLibrary_pjcwr")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="PlayerRotationContainer/PlayerModel" unique_id=1871218327]
+transform = Transform3D(1, 0, -3.197442e-14, 0, 1, 0, 3.197442e-14, 0, 1, 0, 0.989, 0)
+light_color = Color(0.7233636, 0.48988986, 0.0060209646, 1)
+light_energy = 0.333
+shadow_enabled = true
+omni_range = 1.61
+omni_attenuation = 0.21
+
+[node name="MovementParticles" type="GPUParticles3D" parent="." unique_id=789755236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14878222, 0)
+emitting = false
+amount = 15
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_30tie")
+draw_pass_1 = SubResource("QuadMesh_cy8e0")
+
+[node name="StepPlayer" type="AudioStreamPlayer3D" parent="." unique_id=2105259892]
+stream = SubResource("AudioStreamRandomizer_hrkyq")
+volume_db = -10.0
+
+[node name="AttackPlayer" type="AudioStreamPlayer3D" parent="." unique_id=357916335]
+stream = SubResource("AudioStreamRandomizer_0xctl")
+volume_db = -10.0
+
+[node name="LevelParticle" type="GPUParticles3D" parent="." unique_id=1049609909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41344577, 0)
+emitting = false
+amount = 15
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_fniwa")
+draw_pass_1 = SubResource("QuadMesh_hrkyq")

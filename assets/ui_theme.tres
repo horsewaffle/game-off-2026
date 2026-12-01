@@ -1,0 +1,28 @@
+[gd_resource type="Theme" format=3 uid="uid://qetr0rmci5ml"]
+
+[ext_resource type="Texture2D" uid="uid://b0truvjlrp2tc" path="res://assets/sprites/bar-base.png" id="1_rv7sn"]
+[ext_resource type="Texture2D" uid="uid://cvwgnq7g6j88a" path="res://assets/sprites/bar-health.png" id="2_n3ym3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q1jjh"]
+bg_color = Color(0.12941177, 0.12156863, 0.105882354, 1)
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_nd30s"]
+diffuse_texture = ExtResource("1_rv7sn")
+texture_filter = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7c44k"]
+texture = SubResource("CanvasTexture_nd30s")
+region_rect = Rect2(0, 0, 200, 30)
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_dpmrm"]
+diffuse_texture = ExtResource("2_n3ym3")
+texture_filter = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_13b04"]
+texture = SubResource("CanvasTexture_dpmrm")
+axis_stretch_horizontal = 1
+
+[resource]
+Panel/styles/panel = SubResource("StyleBoxFlat_q1jjh")
+ProgressBar/styles/background = SubResource("StyleBoxTexture_7c44k")
+ProgressBar/styles/fill = SubResource("StyleBoxTexture_13b04")
