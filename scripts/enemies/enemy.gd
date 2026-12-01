@@ -27,6 +27,10 @@ func _ready() -> void:
 	self.on_interact = on_interact_dead
 	
 	anim = find_child("AnimationPlayer")
+	
+	# Attach Entity variables to audio players
+	attack_audio = find_child("AttackPlayer")
+	step_audio = find_child("StepPlayer")
 
 
 func _on_death() -> void:

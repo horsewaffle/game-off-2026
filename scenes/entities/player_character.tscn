@@ -157,6 +157,8 @@ draw_pass_1 = SubResource("QuadMesh_cy8e0")
 
 [node name="StepPlayer" type="AudioStreamPlayer3D" parent="." unique_id=2105259892]
 stream = SubResource("AudioStreamRandomizer_hrkyq")
+volume_db = -10.0
 
 [node name="AttackPlayer" type="AudioStreamPlayer3D" parent="." unique_id=357916335]
 stream = SubResource("AudioStreamRandomizer_0xctl")
+volume_db = -10.0
