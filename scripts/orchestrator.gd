@@ -118,6 +118,10 @@ signal turn_response(fulfilled: bool, packet: Dictionary)
 # ||  GAME SPACE VARIABLES   || #
 # ||=========================|| #
 
+# Used for fade-in at scene instantiation
+var fade: bool = true
+var fade_percent: float = 1
+
 # Reference to the player controller. Should be empty until the Orchestrator instantiates the player
 const player_scene = preload("res://scenes/entities/player_character.tscn")
 var player
@@ -126,6 +130,7 @@ var player_camera: Camera3D = null
 const enemy_scene = preload("res://scenes/entities/enemy.tscn")
 
 const ui_scene = preload("res://scenes/ui/world_ui.tscn")
+var ui_instance
 
 const floor_scene = preload("res://scenes/floor.tscn")
 
@@ -214,7 +219,8 @@ func instantiate_floor():
 	instantiate_starter_deck()
 	
 	# Add the UI into the scene
-	spawn_ui()
+	if ui_instance == null:
+		spawn_ui()
 	
 	# Floor generation complete. Pass control to the player and start the
 	# turn cycle.
@@ -222,6 +228,9 @@ func instantiate_floor():
   
 	floor_changed.emit(floor_number)
 	floor_readied.emit()
+	ui_instance.trigger_fade_in()
+	await ui_instance.fade_complete
+	
   
 	player.adjacent_fightables = get_adjacent_fightables(player)
 	player.take_turn()
@@ -312,7 +321,7 @@ func instantiate_starter_deck():
 	
 # Helper function for listening to UI signals
 func spawn_ui():
-	var ui_instance = ui_scene.instantiate()
+	ui_instance = ui_scene.instantiate()
 	add_child(ui_instance)
 	ui_instance.init_stats(player)
 	ui_instance.ui_attack_prepared.connect(_on_ui_attack_prepared)
@@ -324,11 +333,20 @@ func spawn_ui():
 func advance_floor():
 	if is_changing_floor or run_ended or enemy_turn_running:
 		return
-
+	
 	is_changing_floor = true
+	
+	ui_instance.trigger_fade_out()
+	await ui_instance.fade_complete
+	
+
 	player.can_take_action = false
 	floor_finished.emit()
 	live_entities.clear()
+	
+	# Should be done when nodes are freed but better safe than sorry
+	for nodes in get_tree().get_nodes_in_group("turn_listener"):
+		nodes.remove_from_group("turn_listener")
 
 	remove_child(current_floor)
 	current_floor.queue_free()
