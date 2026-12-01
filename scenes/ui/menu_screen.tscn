@@ -119,13 +119,12 @@ label_settings = SubResource("LabelSettings_hrkyq")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="QuitButton" type="Button" parent="Background/ContentContainerContainer/ContentContainer" unique_id=330109070]
+[node name="HowToPlayButton" type="Button" parent="Background/ContentContainerContainer/ContentContainer" unique_id=330109070]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-text = "QUIT"
-script = ExtResource("5_c4iww")
+text = "HOW TO PLAY"
 
-[node name="NinePatchRect" type="NinePatchRect" parent="Background/ContentContainerContainer/ContentContainer/QuitButton" unique_id=1740045437]
+[node name="NinePatchRect" type="NinePatchRect" parent="Background/ContentContainerContainer/ContentContainer/HowToPlayButton" unique_id=1740045437]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -140,7 +139,40 @@ patch_margin_bottom = 20
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[node name="Label" type="Label" parent="Background/ContentContainerContainer/ContentContainer/QuitButton" unique_id=2094268967]
+[node name="Label" type="Label" parent="Background/ContentContainerContainer/ContentContainer/HowToPlayButton" unique_id=2094268967]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "HOW TO PLAY"
+label_settings = SubResource("LabelSettings_hrkyq")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="QuitButton" type="Button" parent="Background/ContentContainerContainer/ContentContainer" unique_id=1957441053]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "QUIT"
+script = ExtResource("5_c4iww")
+
+[node name="NinePatchRect" type="NinePatchRect" parent="Background/ContentContainerContainer/ContentContainer/QuitButton" unique_id=1467290316]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_50pn3")
+patch_margin_left = 30
+patch_margin_top = 20
+patch_margin_right = 30
+patch_margin_bottom = 20
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[node name="Label" type="Label" parent="Background/ContentContainerContainer/ContentContainer/QuitButton" unique_id=587279636]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -157,6 +189,7 @@ stream = ExtResource("6_uyapm")
 autoplay = true
 
 [node name="InstructionsPanel" type="Panel" parent="." unique_id=164905667]
+visible = false
 layout_mode = 0
 offset_left = 361.0
 offset_top = 47.0
@@ -166,32 +199,37 @@ offset_bottom = 575.0
 [node name="InstructionsText" type="RichTextLabel" parent="InstructionsPanel" unique_id=1847462077]
 layout_mode = 0
 offset_right = 422.0
-offset_bottom = 518.0
-text = "HOW TO PLAY
+offset_bottom = 534.0
+bbcode_enabled = true
+text = "[center][font_size=32][b]HOW TO PLAY[/b][/font_size][/center]
 
-EXPLORE
+[color=#FFD166][font_size=22][b]EXPLORE[/b][/font_size][/color]
 Navigate through the bit dungeon.
 Find the stairs to progress to the next floor.
 
-COMBAT
+
+[color=#FFD166][font_size=22][b]COMBAT[/b][/font_size][/color]
 Your attack has a base damage value.
 Play cards to manipulate this value using binary operations.
-Cards activate in the order you select them.
+[b]Cards activate in the order you select them.[/b]
 
-CARDS
+
+[color=#FFD166][font_size=22][b]CARDS[/b][/font_size][/color]
 Hover over a card to see what it does.
 Select cards to build your attack, then target an adjacent enemy.
 
-SURVIVE
+
+[color=#FFD166][font_size=22][b]SURVIVE[/b][/font_size][/color]
 Enemies become stronger as you progress.
 Use your cards strategically and survive as long as possible!"
 
 [node name="CloseButton" type="Button" parent="InstructionsPanel" unique_id=207291366]
 layout_mode = 0
-offset_left = 147.0
-offset_top = 462.0
-offset_right = 270.0
-offset_bottom = 508.0
+offset_left = 149.0
+offset_top = 536.0
+offset_right = 272.0
+offset_bottom = 582.0
 text = "BACK"
 
+[connection signal="pressed" from="Background/ContentContainerContainer/ContentContainer/HowToPlayButton" to="InstructionsPanel" method="show"]
 [connection signal="pressed" from="InstructionsPanel/CloseButton" to="InstructionsPanel" method="hide"]
