@@ -44,4 +44,11 @@ func receive_damage(amount: int):
 	if death_check():
 		dead.emit()
 
+func rank_up(factor):
+	self.max_health *= ceil(1 + factor)
+	self.health *= ceil(1 + factor)
+	self.attack *= ceil(1 + factor)
+	self.defence *= ceil(1 + factor)
+	self.mult *= 1 + factor
+	self.xp *= 1 + factor
 	

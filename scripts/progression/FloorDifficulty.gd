@@ -21,6 +21,16 @@ static func get_enemy_attack(base_attack: int, floor_number: int) -> int:
 	var completed_floors = float(maxi(floor_number - 1, 0))
 	var exponent = 0.025 * completed_floors + 0.004 * completed_floors * completed_floors
 	return scale_stat(base_attack, exponent)
+	
+static func get_enemy_defence(base_defence: int, floor_number: int) -> int:
+	var completed_floors = float(maxi(floor_number - 1, 0))
+	var exponent = 0.005 * completed_floors + 0.002 * completed_floors * completed_floors
+	return scale_stat(base_defence, exponent)
+	
+static func get_enemy_xp(base_xp: int, floor_number: int) -> int:
+	var completed_floors = float(maxi(floor_number - 1, 0))
+	var exponent = 0.025 * completed_floors + 0.004 * completed_floors * completed_floors
+	return scale_stat(base_xp, exponent)
 
 
 static func scale_stat(base_value: int, exponent: float) -> int:

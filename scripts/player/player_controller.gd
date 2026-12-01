@@ -16,18 +16,20 @@ var selected_cards: Array[Card]
 # Deck the player has currently.
 var deck: Deck
 
-var max_hand_size: int = 5
+var max_hand_size: int = 1
 
 var xp: int
 
 @onready
 var rotation_container: Node3D = $PlayerRotationContainer
 
+var player_level: int = 1
+
 # Called by Orchestrator after instantiation, initialises player stats
 # and passes reference to Orchestrator
 func init_stats():
 	# (max health, attack, defence, mult, xp)
-	self.fightable = Fightable.new(200, 5, 10, 2.0, 0, 20)
+	self.fightable = Fightable.new(20, 5, 10, 2.0, 0, 20)
 	self.fightable.health_updated.connect(_on_health_updated)
 	self.fightable.xp_updated.connect(_on_xp_updated)
 	deck = Deck.new([])
@@ -122,4 +124,15 @@ func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
 		anim.play("hurt")
 
 func _on_xp_updated(_new_xp: int):
-	pass
+	if fightable.xp >= fightable.max_xp:
+		await get_tree().create_timer(1).timeout
+		player_level += 1
+		max_hand_size += 1
+		fightable.max_xp = ceil(1.5 * fightable.max_xp)
+		fightable.rank_up(0.5)
+		
+		fightable.xp = 0
+		fightable.health_updated.emit(fightable.health, 0, false)
+		fightable.xp_updated.emit(0)
+		
+		find_child("LevelParticle").emitting = true

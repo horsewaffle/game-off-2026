@@ -111,6 +111,7 @@ func _on_health_updated(new_health: int, _diff: int, is_damage: bool):
 			stats_anim.stop()
 
 func _on_xp_updated(new_xp: int):
+	print(new_xp)
 	var max_xp = player.fightable.max_xp
 	xp_bar.max_value = max_xp
 	xp_bar.value = new_xp
