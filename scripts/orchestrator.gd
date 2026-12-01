@@ -18,22 +18,7 @@ var run_ended: bool = false
 func _ready():
 	add_child(map_generator)
 	instantiate_floor()
-
-
-func place_player():
-	print("HELLO")
-	var spawn_room: Dictionary = rooms.pick_random()
-	var spawn_position = map_generator.room_centre(spawn_room) - grid_offset
 	
-	print("[DEBUG]: SPAWN POSITION:", spawn_position)
-	
-	player.position = Vector3(spawn_position.x, 0, spawn_position.y)
-	live_entities[player] = spawn_position
-
-	player.adjacent_fightables.clear()
-	player_camera.snap_to_player()
-
-
 func get_reachable_tiles(start: Vector2i) -> Dictionary[Vector2i, int]:
 	var distances: Dictionary[Vector2i, int] = {start: 0}
 	var pending: Array[Vector2i] = [start]
@@ -264,12 +249,20 @@ func instantiate_spawn_room(room: Dictionary):
 	var x2 = x1 + room["width"] - 1
 	var y2 = y1 + room["length"] - 1
 	
-	instantiate_player_controller(
-		Vector2i(
-				randi_range(x1, x2),
-				randi_range(y1, y2)
+	if player == null:
+		instantiate_player_controller(
+			Vector2i(
+					randi_range(x1, x2),
+					randi_range(y1, y2)
+			)
 		)
-	)
+	else:
+		var spawn_position = Vector2i(randi_range(x1, x2), randi_range(y1, y2))
+		player.position = Vector3(spawn_position.x, 0, spawn_position.y)
+		live_entities[player] = spawn_position
+
+		player.adjacent_fightables.clear()
+		player_camera.snap_to_player()
 	
 # Wrapper function for spawning an Entity into the current Floor.
 func instantiate_entity():
@@ -324,7 +317,7 @@ func spawn_ui():
 	ui_instance.init_stats(player)
 	ui_instance.ui_attack_prepared.connect(_on_ui_attack_prepared)
 	floor_changed.connect(ui_instance.update_floor)
-	floor_finished.connect(ui_instance.clear_floor_targets)
+	floor_finished.connect(ui_instance.on_floor_finished)
 	run_finished.connect(ui_instance.on_run_finished)
 
 
@@ -402,9 +395,6 @@ func _on_turn_requested(entity: Entity, pos: Vector2i, action: String):
 	else:
 		await entity.handle_turn_response(result, pos, result.occupant)
 
-	if entity == player and live_entities[player] == stairs_position:
-		advance_floor()
-		return
 	entity.end_turn()
 
 func _on_pathfind_to_player_requested(entity: Entity):
@@ -421,8 +411,12 @@ func process_move(entity: Entity, target: Vector2i) -> MoveResult:
 	if not is_in_bounds(target):
 		return MoveResult.new(MoveResult.MoveEnum.FAIL, current_position)
 
-	if entity != player and target == stairs_position:
-		return MoveResult.new(MoveResult.MoveEnum.FAIL, current_position)
+	if target == stairs_position:
+		if entity != player:
+			return MoveResult.new(MoveResult.MoveEnum.FAIL, current_position)
+		else:
+			advance_floor()
+			return MoveResult.new(MoveResult.MoveEnum.SUCCESS, target)
 	
 	if target in live_entities.values():
 		var occupant: Entity = live_entities.find_key(target)
@@ -461,7 +455,7 @@ func is_in_bounds(grid_position: Vector2i) -> bool:
 	):
 		return false
 	return (
-		tile_grid[offset_position.y][offset_position.x] == " "
+		tile_grid[offset_position.y][offset_position.x] != "■"
 	)
 
 

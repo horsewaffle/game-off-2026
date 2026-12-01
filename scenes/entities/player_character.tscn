@@ -27,6 +27,7 @@ tracks/1/keys = {
 }
 
 [sub_resource type="Animation" id="Animation_30tie"]
+resource_name = "attack"
 length = 0.2
 tracks/0/type = "position_3d"
 tracks/0/imported = false

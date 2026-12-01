@@ -21,7 +21,7 @@ var attack_button = find_child("AttackButton")
 var deck_button = find_child("DeckButton")
 
 @onready
-var floor_label: Label = $FloorLabel
+var floor_label: Label = find_child("FloorLabel")
 
 @onready
 var damage_label: Label = $DamagePanel/DamageLabel
@@ -90,7 +90,6 @@ func _on_health_updated(new_health: int, _diff: int, is_damage: bool):
 			stats_anim.stop()
 
 func _on_xp_updated(new_xp: int):
-	print("listened")
 	var max_xp = player.fightable.max_xp
 	xp_bar.max_value = max_xp
 	xp_bar.value = new_xp
@@ -117,12 +116,12 @@ func _on_card_drawn():
 		deck_button.draw_card(drawn_card)
 
 func update_floor(floor_number: int):
-	floor_label.text = "Floor %d" % floor_number
+	floor_label.text = "%d" % floor_number
 	xp_bar.value = player.fightable.xp
 
-func clear_floor_targets():
+func on_floor_finished():
 	attack_button.on_player_turn_taken()
 
 func on_run_finished(floor_number: int):
-	clear_floor_targets()
-	floor_label.text = "Run ended on floor %d" % floor_number
+	on_floor_finished()
+	# TODO: trigger death screen
