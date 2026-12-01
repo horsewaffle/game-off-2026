@@ -27,7 +27,9 @@ var floor_label: Label = find_child("FloorLabel")
 var damage_label: Label = $DamagePanel/DamageLabel
 
 var fade_in: bool = false
-var fade_in_percentage: float = 0
+var fade_out: bool = false
+var fade_value: float = 0
+signal fade_complete
 
 # TODO: Better way to propagate this than just passing it up?
 signal ui_attack_prepared(target_pos: Vector2i)
@@ -63,13 +65,19 @@ func _process(delta):
 	if player != null:
 		attack_button.disabled = !player.can_take_action
 	
-	if fade_in and fade_in_percentage <= 1:
-		fade_in_percentage += delta / 3
-		$FadeRect.set_modulate(lerp($FadeRect.get_modulate(), Color(0.0, 0.0, 0.0, 0.0), fade_in_percentage))
-		print(fade_in_percentage)
-		if fade_in_percentage >= 1:
-			fade_in_percentage = 1
+	if fade_in and fade_value <= 1:
+		fade_value += delta / 5
+		$FadeRect.set_modulate(lerp($FadeRect.get_modulate(), Color(0.0, 0.0, 0.0, 0.0), fade_value))
+		if $FadeRect.get_modulate().is_equal_approx(Color(0, 0, 0, 0)):
+			fade_complete.emit()
 			fade_in = false
+			
+	if fade_out and fade_value <= 1:
+		fade_value += delta / 5
+		$FadeRect.set_modulate(lerp($FadeRect.get_modulate(), Color(0.0, 0.0, 0.0, 1.0), fade_value))
+		if $FadeRect.get_modulate().is_equal_approx(Color(0, 0, 0, 1.0)):
+			fade_complete.emit()
+			fade_out = false
 	
 func _on_ui_attack_prepared(target_pos: Vector2i):
 	ui_attack_prepared.emit(target_pos)
@@ -128,7 +136,14 @@ func _on_card_drawn():
 		deck_button.draw_card(drawn_card)
 
 func trigger_fade_in():
+	fade_value = 0
+	fade_out = false
 	fade_in = true
+	
+func trigger_fade_out():
+	fade_value = 0
+	fade_in = false
+	fade_out = true
 
 func update_floor(floor_number: int):
 	floor_label.text = "%d" % floor_number

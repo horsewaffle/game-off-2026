@@ -219,7 +219,8 @@ func instantiate_floor():
 	instantiate_starter_deck()
 	
 	# Add the UI into the scene
-	spawn_ui()
+	if ui_instance == null:
+		spawn_ui()
 	
 	# Floor generation complete. Pass control to the player and start the
 	# turn cycle.
@@ -228,6 +229,7 @@ func instantiate_floor():
 	floor_changed.emit(floor_number)
 	floor_readied.emit()
 	ui_instance.trigger_fade_in()
+	await ui_instance.fade_complete
 	
   
 	player.adjacent_fightables = get_adjacent_fightables(player)
@@ -331,11 +333,20 @@ func spawn_ui():
 func advance_floor():
 	if is_changing_floor or run_ended or enemy_turn_running:
 		return
-
+	
 	is_changing_floor = true
+	
+	ui_instance.trigger_fade_out()
+	await ui_instance.fade_complete
+	
+
 	player.can_take_action = false
 	floor_finished.emit()
 	live_entities.clear()
+	
+	# Should be done when nodes are freed but better safe than sorry
+	for nodes in get_tree().get_nodes_in_group("turn_listener"):
+		nodes.remove_from_group("turn_listener")
 
 	remove_child(current_floor)
 	current_floor.queue_free()
