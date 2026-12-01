@@ -31,6 +31,10 @@ func init_stats():
 	self.fightable.health_updated.connect(_on_health_updated)
 	self.fightable.xp_updated.connect(_on_xp_updated)
 	deck = Deck.new([])
+	
+	# Attach Entity variables to audio players
+	attack_audio = find_child("AttackPlayer")
+	step_audio = find_child("StepPlayer")
 
 
 func _input(_event) -> void:
@@ -64,11 +68,10 @@ func request_tile(offset_pos: Vector2i):
 func handle_turn_response(result, pos, pos_entity: Entity = null):
 	match(result.result):
 		MoveResult.MoveEnum.INTERACT_AND_MOVE:
-			print("INTERACT_AND_MOVE")
 			interact(pos, pos_entity)
 			await move(pos)
 		MoveResult.MoveEnum.INTERACT:
-			interact(pos, pos_entity)
+			await interact(pos, pos_entity)
 		MoveResult.MoveEnum.FAIL:
 			pass
 			
@@ -88,10 +91,10 @@ func interact(pos: Vector2i, pos_entity: Entity = null):
 		var interact_return = pos_entity.on_interact.call()
 
 func attack(entity: Entity):
+	can_take_action = false
 	if entity.fightable != null:
 		var final_attack = AttackCalculator.calculate(self.fightable.attack, selected_cards)
 		entity.fightable.receive_damage(final_attack)
-		print("I dealt ", final_attack, " to ", entity)
 		attack_completed.emit()
 	await super(entity)
 
@@ -99,13 +102,11 @@ func take_turn():
 	can_take_action = not fightable.death_check()
 	
 func end_turn():
-	can_take_action = false
 	await get_tree().create_timer(0.3).timeout
 	if not fightable.death_check():
 		enemy_turn_triggered.emit()
 
 func gain_xp(amount: int) -> void:
-	print("gained ", amount)
 	fightable.xp += amount
 	fightable.xp_updated.emit(fightable.xp)
 	

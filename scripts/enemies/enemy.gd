@@ -27,6 +27,10 @@ func _ready() -> void:
 	self.on_interact = on_interact_dead
 	
 	anim = find_child("AnimationPlayer")
+	
+	# Attach Entity variables to audio players
+	attack_audio = find_child("AttackPlayer")
+	step_audio = find_child("StepPlayer")
 
 
 func _on_death() -> void:
@@ -60,7 +64,7 @@ func take_turn():
 		var target = adjacent_fightables.pick_random()
 		look_at(target.position)
 		target.fightable.receive_damage(self.fightable.attack)
-		attack(target)
+		await attack(target)
 		end_turn()
 	else:
 		pathfind_to_player_requested.emit(self)
