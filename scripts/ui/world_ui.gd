@@ -12,7 +12,7 @@ var xp_bar: ProgressBar = find_child("XPBar")
 var hand: HandController = find_child("DrawnCardsContainer")
 
 @onready
-var stats: VBoxContainer = find_child("StatsVBox")
+var stats: Control = find_child("StatsBox")
 
 @onready
 var attack_button = find_child("AttackButton")
@@ -24,7 +24,7 @@ var deck_button = find_child("DeckButton")
 var floor_label: Label = find_child("FloorLabel")
 
 @onready
-var damage_label: Label = $DamagePanel/DamageLabel
+var attack_container: HBoxContainer = find_child("AttackValueContainer")
 
 var fade_in: bool = false
 var fade_out: bool = false
@@ -42,8 +42,9 @@ func init_stats(player_ref: PlayerController):
 	_on_health_updated(player.fightable.max_health, 0, false)
 	_on_xp_updated(player.fightable.xp)
 	
+	update_attack_value(player.fightable.attack)
+	
 	xp_bar.value = player.fightable.xp
-	damage_label.text = str(player.fightable.attack)
 	
 	player.fightable.health_updated.connect(_on_health_updated)
 	player.fightable.xp_updated.connect(_on_xp_updated)
@@ -126,7 +127,7 @@ func _on_selected_cards_updated(selected_cards: Array[Card]):
 	player.selected_cards = selected_cards
 	
 	var proposed_damage: int = AttackCalculator.calculate(player.fightable.attack, selected_cards)
-	damage_label.text = str(proposed_damage)
+	update_attack_value(proposed_damage)
 
 
 
@@ -155,3 +156,15 @@ func on_floor_finished():
 func on_run_finished(floor_number: int):
 	on_floor_finished()
 	# TODO: trigger death screen
+
+func update_attack_value(value: int):
+	var stats_anim: AnimationPlayer = stats.find_child("StatsAnimation")
+	if stats_anim.is_playing():
+		stats_anim.stop()
+	var bin_val: String = String.num_int64(value, 2).pad_zeros(CardFunctions.MAX_BIT)
+	for idx in range(0, CardFunctions.MAX_BIT):
+		var label: Label = attack_container.find_child("BitContainer" + str(idx + 1)).find_child("Value")
+		label.text = bin_val.substr(CardFunctions.MAX_BIT - (idx + 1), 1)
+		stats_anim.play("bit_change" + str(idx + 1))
+		await stats_anim.animation_finished
+		stats_anim.stop()
