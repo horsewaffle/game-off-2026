@@ -5,6 +5,7 @@
 [ext_resource type="Theme" uid="uid://57gps5di3n78" path="res://assets/card_primary.tres" id="1_wc1mw"]
 [ext_resource type="Texture2D" uid="uid://c6yj2coolxdv6" path="res://assets/sprites/card-front.png" id="3_5rjcn"]
 [ext_resource type="Texture2D" uid="uid://cc4hbobh7pxql" path="res://assets/sprites/card-panel.png" id="4_fke5x"]
+[ext_resource type="FontFile" uid="uid://22mwmcoxrl6c" path="res://assets/sprites/numfont.png" id="5_fke5x"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_3xrus"]
 diffuse_texture = ExtResource("3_5rjcn")
@@ -20,12 +21,12 @@ texture_filter = 3
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vbide"]
 texture = SubResource("CanvasTexture_l8y2u")
 
+[sub_resource type="LabelSettings" id="LabelSettings_85usf"]
+font = ExtResource("5_fke5x")
+font_size = 15
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wc1mw"]
 bg_color = Color(0.3374669, 0.4480642, 0.25195324, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
 shadow_color = Color(0, 0, 0, 0.2509804)
 shadow_size = 2
 shadow_offset = Vector2(-2, 2)
@@ -84,6 +85,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
 text = "1"
+label_settings = SubResource("LabelSettings_85usf")
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -129,6 +131,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
 text = "R"
+label_settings = SubResource("LabelSettings_85usf")
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -165,6 +168,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 15
 text = "2"
+label_settings = SubResource("LabelSettings_85usf")
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
