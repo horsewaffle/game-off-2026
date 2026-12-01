@@ -1,7 +1,28 @@
 [gd_scene format=3 uid="uid://ddmjca6gc1ubb"]
 
 [ext_resource type="Script" uid="uid://kgnjrstpy2hr" path="res://scripts/enemies/enemy.gd" id="1_7p1mj"]
+[ext_resource type="Theme" uid="uid://qetr0rmci5ml" path="res://assets/ui_theme.tres" id="2_hlb8m"]
+[ext_resource type="Texture2D" uid="uid://b0truvjlrp2tc" path="res://assets/sprites/bar-base.png" id="2_jr1g6"]
 [ext_resource type="Script" uid="uid://bdn4vsm6xhyes" path="res://scenes/health_bar.gd" id="2_md0e3"]
+[ext_resource type="Texture2D" uid="uid://cvwgnq7g6j88a" path="res://assets/sprites/bar-health.png" id="3_hlb8m"]
+[ext_resource type="ArrayMesh" uid="uid://1p7r5vsmrose" path="res://assets/sprites/skeleton.fbx" id="3_ktqfp"]
+[ext_resource type="Texture2D" uid="uid://ci6snkuxa1s5m" path="res://assets/sprites/bubble.png" id="7_4fpkd"]
+[ext_resource type="Texture2D" uid="uid://d1ram0prt2x0u" path="res://assets/sprites/particle-dust.png" id="8_wqw0c"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_nd30s"]
+diffuse_texture = ExtResource("2_jr1g6")
+texture_filter = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7c44k"]
+texture = SubResource("CanvasTexture_nd30s")
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_dpmrm"]
+diffuse_texture = ExtResource("3_hlb8m")
+texture_filter = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_13b04"]
+texture = SubResource("CanvasTexture_dpmrm")
+axis_stretch_horizontal = 1
 
 [sub_resource type="Animation" id="Animation_bhjyr"]
 length = 0.001
@@ -12,6 +33,58 @@ tracks/0/path = NodePath(".")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MeshInstance3D:material_overlay")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [null]
+}
+
+[sub_resource type="Animation" id="Animation_wqw0c"]
+resource_name = "attack"
+length = 0.2
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.1, 1, 0, 0.65, -0.8, 0.13333334, 1, 0, 0.5, -0.8, 0.2, 1, 0, 0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pjcwr"]
+albedo_color = Color(0.7955756, 0, 0, 1)
+emission_enabled = true
+emission = Color(0.7202103, 0, 0, 1)
+emission_energy_multiplier = 3.13
+
+[sub_resource type="Animation" id="Animation_hlb8m"]
+resource_name = "hurt"
+length = 0.15
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.0375, 1, 0.2, 0.5, 0, 0.06666667, 1, -0.15, 0.5, 0, 0.1, 1, 0.1, 0.5, 0, 0.15, 1, 0, 0.5, 0)
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MeshInstance3D:material_overlay")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [SubResource("StandardMaterial3D_pjcwr"), null]
+}
 
 [sub_resource type="Animation" id="Animation_w5kve"]
 resource_name = "move"
@@ -27,17 +100,46 @@ tracks/0/keys = PackedFloat32Array(0, 1, 0, 0.5, 0, 0.15, 1, 0, 1, -0.5, 0.3, 1,
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_pjcwr"]
 _data = {
 &"RESET": SubResource("Animation_bhjyr"),
+&"attack": SubResource("Animation_wqw0c"),
+&"hurt": SubResource("Animation_hlb8m"),
 &"move": SubResource("Animation_w5kve")
 }
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_10dcs"]
-albedo_color = Color(0.98914176, 0.5792684, 0.48325753, 1)
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_s5t7h"]
+direction = Vector3(0, 1, 0)
+spread = 19.432
+initial_velocity_min = 0.29999998
+initial_velocity_max = 0.59999996
+gravity = Vector3(0, 0, 0)
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_4ra3w"]
-material = SubResource("StandardMaterial3D_10dcs")
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0i8kk"]
+transparency = 1
+albedo_texture = ExtResource("7_4fpkd")
+texture_filter = 2
+billboard_mode = 1
 
-[sub_resource type="PrismMesh" id="PrismMesh_hrkyq"]
-material = SubResource("StandardMaterial3D_10dcs")
+[sub_resource type="QuadMesh" id="QuadMesh_e8ovd"]
+material = SubResource("StandardMaterial3D_0i8kk")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_a5dt1"]
+lifetime_randomness = 1.0
+direction = Vector3(0, 0, 1)
+spread = 180.0
+flatness = 0.977
+initial_velocity_min = 0.5
+initial_velocity_max = 2.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_onntj"]
+transparency = 1
+albedo_texture = ExtResource("8_wqw0c")
+texture_filter = 2
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_h7bdk"]
+material = SubResource("StandardMaterial3D_onntj")
+size = Vector2(0.2, 0.2)
 
 [node name="EnemyRoot" type="Node3D" unique_id=773698424 groups=["turn_listener"]]
 script = ExtResource("1_7p1mj")
@@ -46,8 +148,13 @@ script = ExtResource("1_7p1mj")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 
 [node name="HealthBar" type="ProgressBar" parent="Enemy" unique_id=535465418]
+self_modulate = Color(0.67, 0.67, 0.67, 1)
 offset_right = 200.0
-offset_bottom = 27.0
+offset_bottom = 30.0
+theme = ExtResource("2_hlb8m")
+theme_override_styles/background = SubResource("StyleBoxTexture_7c44k")
+theme_override_styles/fill = SubResource("StyleBoxTexture_13b04")
+value = 50.0
 show_percentage = false
 script = ExtResource("2_md0e3")
 
@@ -56,10 +163,25 @@ root_motion_local = true
 libraries/ = SubResource("AnimationLibrary_pjcwr")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Enemy" unique_id=326111098]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
-mesh = SubResource("CapsuleMesh_4ra3w")
+transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.1855694e-08, 0, 0, 0)
+mesh = ExtResource("3_ktqfp")
 skeleton = NodePath("")
 
-[node name="MeshInstance3D2" type="MeshInstance3D" parent="Enemy" unique_id=2053774994]
-transform = Transform3D(0.2, 0, 0, 0, -8.742278e-09, 0.2, 0, -0.2, -8.742278e-09, 0, 0.24993402, -0.28972012)
-mesh = SubResource("PrismMesh_hrkyq")
+[node name="InactiveParticles" type="GPUParticles3D" parent="Enemy" unique_id=931018301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33797246, -0.032788515)
+amount = 2
+amount_ratio = 0.3686
+randomness = 0.24
+process_material = SubResource("ParticleProcessMaterial_s5t7h")
+draw_pass_1 = SubResource("QuadMesh_e8ovd")
+
+[node name="MovementParticles" type="GPUParticles3D" parent="Enemy" unique_id=1543945714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+emitting = false
+amount = 15
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_a5dt1")
+draw_pass_1 = SubResource("QuadMesh_h7bdk")

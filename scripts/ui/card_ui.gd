@@ -32,6 +32,8 @@ func values_init(icon: String, ctx_left: String, ctx_right: String, prx_card: Ca
 	self.context_left = ctx_left
 	self.context_right = ctx_right
 	self.proxied_card = prx_card
+	tooltip_text = prx_card.description
+	
 	
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:

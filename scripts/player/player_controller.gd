@@ -1,8 +1,11 @@
 class_name PlayerController
 extends Entity
 
+const damage_particle = preload("res://scenes/ui/damage_particle.tscn")
+
 signal enemy_turn_triggered
 signal camera_pos_updated(target_pos: Vector2i)
+signal attack_completed
 
 # Reference back to the Orchestrator for receiving signals
 var orchestrator: Orchestrator
@@ -24,12 +27,13 @@ var rotation_container: Node3D = $PlayerRotationContainer
 # and passes reference to Orchestrator
 func init_stats():
 	# (max health, attack, defence, mult, xp)
-	self.fightable = Fightable.new(200, 5, 10, 2.0, 0)
+	self.fightable = Fightable.new(200, 5, 10, 2.0, 0, 20)
+	self.fightable.health_updated.connect(_on_health_updated)
+	self.fightable.xp_updated.connect(_on_xp_updated)
 	deck = Deck.new([])
 
 
 func _input(_event) -> void:
-	
 	# Logic for actions that are considered a turn - prevent user from getting
 	# more than one action per enemy turn by disabling input until all enemies
 	# are happy with their turn.
@@ -41,13 +45,13 @@ func _input(_event) -> void:
 		if Input.is_action_just_pressed("MOVE_UP"):
 			rotation_container.set_rotation(Vector3(0, 0, 0))
 			request_tile(Vector2i(0, -1))
-		if Input.is_action_just_pressed("MOVE_DOWN"):
+		elif Input.is_action_just_pressed("MOVE_DOWN"):
 			rotation_container.set_rotation(Vector3(0, PI, 0))
 			request_tile(Vector2i(0, 1))
-		if Input.is_action_just_pressed("MOVE_LEFT"):
+		elif Input.is_action_just_pressed("MOVE_LEFT"):
 			rotation_container.set_rotation(Vector3(0, PI / 2, 0))
 			request_tile(Vector2i(-1, 0))
-		if Input.is_action_just_pressed("MOVE_RIGHT"):
+		elif Input.is_action_just_pressed("MOVE_RIGHT"):
 			rotation_container.set_rotation(Vector3(0, 3 * PI / 2, 0))
 			request_tile(Vector2i(1, 0))
 
@@ -62,14 +66,13 @@ func handle_turn_response(result, pos, pos_entity: Entity = null):
 		MoveResult.MoveEnum.INTERACT_AND_MOVE:
 			print("INTERACT_AND_MOVE")
 			interact(pos, pos_entity)
-			move(pos)
+			await move(pos)
 		MoveResult.MoveEnum.INTERACT:
 			interact(pos, pos_entity)
 		MoveResult.MoveEnum.FAIL:
 			pass
 			
 func move(target_pos: Vector2i):
-	
 	camera_pos_updated.emit(target_pos)
 	can_take_action = false
 
@@ -77,7 +80,7 @@ func move(target_pos: Vector2i):
 
 func interact(pos: Vector2i, pos_entity: Entity = null):
 	if pos_entity == null:
-		pass
+		return
 		
 	if pos_entity.fightable != null:
 		attack(pos_entity)
@@ -89,17 +92,33 @@ func attack(entity: Entity):
 		var final_attack = AttackCalculator.calculate(self.fightable.attack, selected_cards)
 		entity.fightable.receive_damage(final_attack)
 		print("I dealt ", final_attack, " to ", entity)
+		attack_completed.emit()
+	await super(entity)
 
 func take_turn():
-	can_take_action = true
+	can_take_action = not fightable.death_check()
 	
 func end_turn():
 	can_take_action = false
 	await get_tree().create_timer(0.3).timeout
-	enemy_turn_triggered.emit()
+	if not fightable.death_check():
+		enemy_turn_triggered.emit()
 
 func gain_xp(amount: int) -> void:
+	print("gained ", amount)
 	fightable.xp += amount
-	print(amount, "xp added! I now have ", fightable.xp, " xp!")
-
+	fightable.xp_updated.emit(fightable.xp)
 	
+func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
+	var particle: DamageParticle = damage_particle.instantiate()
+	var colour = Color.RED
+	if !is_damage:
+		colour = Color.GREEN
+	particle.init_particle(str(diff), colour, self.position, Vector3(randf_range(-1, 1), 1.8, randf_range(-1, 1)), 3)
+	add_sibling(particle)
+	var anim = find_child("AnimationPlayer")
+	if anim != null:
+		anim.play("hurt")
+
+func _on_xp_updated(_new_xp: int):
+	pass

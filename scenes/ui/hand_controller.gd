@@ -1,5 +1,5 @@
 class_name HandController
-extends Panel
+extends NinePatchRect
 
 var selected_cards_ui: Array[CardUI]
 
@@ -10,6 +10,15 @@ func add_card_to_hand(card_ui: CardUI):
 	card_ui.set_position(Vector2(-50, (size.y / 2) - 65))
 	card_ui.card_selected.connect(_on_card_selected)
 	card_ui.card_unselected.connect(_on_card_unselected)
+
+
+func consume_selected_cards(deck: Deck) -> void:
+	for card_ui in selected_cards_ui:
+		deck.return_card(card_ui.proxied_card)
+		card_ui.queue_free()
+
+	selected_cards_ui.clear()
+	update_selected_cards()
 	
 
 # Called when the node enters the scene tree for the first time.
