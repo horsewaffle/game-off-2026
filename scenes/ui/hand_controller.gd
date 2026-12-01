@@ -14,8 +14,13 @@ func add_card_to_hand(card_ui: CardUI):
 
 func consume_selected_cards(deck: Deck) -> void:
 	for card_ui in selected_cards_ui:
+		card_ui.target_pos = Vector2(card_ui.position.x, card_ui.position.y + 500)
+		
+	await get_tree().create_timer(0.2).timeout
+	
+	for card_ui in selected_cards_ui:
 		deck.return_card(card_ui.proxied_card)
-		card_ui.queue_free()
+		card_ui.free()
 
 	selected_cards_ui.clear()
 	update_selected_cards()

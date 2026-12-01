@@ -13,7 +13,9 @@
 [ext_resource type="Texture2D" uid="uid://bp8sob8dfviq5" path="res://assets/sprites/attack-bg.png" id="7_l8y2u"]
 [ext_resource type="Texture2D" uid="uid://dssay3r8vlqy2" path="res://assets/sprites/bar-xp.png" id="10_bbfi5"]
 [ext_resource type="FontFile" uid="uid://22mwmcoxrl6c" path="res://assets/sprites/numfont.png" id="13_f5x7g"]
+[ext_resource type="Texture2D" uid="uid://p16yrkyo0dmv" path="res://assets/sprites/bit-panel.png" id="13_oj68v"]
 [ext_resource type="Texture2D" uid="uid://cc2vmn11vh23t" path="res://assets/sprites/icon_attack.png" id="14_bd2lm"]
+[ext_resource type="Texture2D" uid="uid://cpx755lpnwbt7" path="res://assets/sprites/bit-panel-shdaow.png" id="14_kqhkf"]
 [ext_resource type="Texture2D" uid="uid://biyy1t54te84y" path="res://assets/sprites/icon_stair.png" id="15_wcjbr"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_q8qiq"]
@@ -56,6 +58,7 @@ texture_filter = 3
 
 [sub_resource type="LabelSettings" id="LabelSettings_hrkyq"]
 font = ExtResource("13_f5x7g")
+font_size = 15
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_rv7sn"]
 diffuse_texture = ExtResource("10_bbfi5")
@@ -70,7 +73,7 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("XPBar:position:x")
+tracks/0/path = NodePath("HealthBar:offset_transform_position:x")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -82,7 +85,7 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("HealthBar:offset_transform_position:x")
+tracks/1/path = NodePath("XPBar:offset_transform_position:x")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
@@ -90,6 +93,146 @@ tracks/1/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AttackValueContainer/BitContainer8/Value:offset_transform_position:y")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_n5eov"]
+resource_name = "bit_change1"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer1/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_es6pu"]
+resource_name = "bit_change2"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer2/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_q8ira"]
+resource_name = "bit_change3"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer3/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_m5h8j"]
+resource_name = "bit_change4"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer4/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_vyy1q"]
+resource_name = "bit_change5"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer5/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_o24w2"]
+resource_name = "bit_change6"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer6/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_gu5ub"]
+resource_name = "bit_change7"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer7/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_kqhkf"]
+resource_name = "bit_change8"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackValueContainer/BitContainer8/Value:offset_transform_position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.025, 0.05),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0.0, -5.0, 0.0]
 }
 
 [sub_resource type="Animation" id="Animation_wcjbr"]
@@ -142,17 +285,35 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_8f2ff"]
 _data = {
 &"RESET": SubResource("Animation_bd2lm"),
+&"bit_change1": SubResource("Animation_n5eov"),
+&"bit_change2": SubResource("Animation_es6pu"),
+&"bit_change3": SubResource("Animation_q8ira"),
+&"bit_change4": SubResource("Animation_m5h8j"),
+&"bit_change5": SubResource("Animation_vyy1q"),
+&"bit_change6": SubResource("Animation_o24w2"),
+&"bit_change7": SubResource("Animation_gu5ub"),
+&"bit_change8": SubResource("Animation_kqhkf"),
 &"health_damage": SubResource("Animation_wcjbr"),
 &"health_heal": SubResource("Animation_8f2ff"),
 &"xp_up": SubResource("Animation_oj68v")
 }
 
-[sub_resource type="CanvasTexture" id="CanvasTexture_50pn3"]
-diffuse_texture = ExtResource("7_l8y2u")
-texture_filter = 3
-
 [sub_resource type="CanvasTexture" id="CanvasTexture_v46vh"]
 diffuse_texture = ExtResource("14_bd2lm")
+texture_filter = 3
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_n5eov"]
+diffuse_texture = ExtResource("13_oj68v")
+
+[sub_resource type="LabelSettings" id="LabelSettings_50pn3"]
+font = ExtResource("13_f5x7g")
+font_size = 25
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_a5dt1"]
+diffuse_texture = ExtResource("14_kqhkf")
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_50pn3"]
+diffuse_texture = ExtResource("7_l8y2u")
 texture_filter = 3
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_s5t7h"]
@@ -165,13 +326,6 @@ shadow_size = 10
 shadow_color = Color(0, 0, 0, 0.56078434)
 shadow_offset = Vector2(2, 2)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sfeay"]
-bg_color = Color(0.13333334, 0.13333334, 0.13333334, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [node name="WorldUi" type="Control" unique_id=232719834]
 layout_mode = 3
 anchors_preset = 15
@@ -182,8 +336,6 @@ grow_vertical = 2
 mouse_filter = 2
 mouse_behavior_recursive = 1
 script = ExtResource("1_e2pnc")
-metadata/_edit_horizontal_guides_ = [0.0, 580.0]
-metadata/_edit_vertical_guides_ = [1153.0, 60.0]
 
 [node name="TextureRect" type="NinePatchRect" parent="." unique_id=1646663456]
 self_modulate = Color(0.55, 0.55, 0.55, 1)
@@ -254,7 +406,7 @@ theme = SubResource("Theme_t4vqi")
 script = ExtResource("1_g60h1")
 
 [node name="DrawnCardsContainer" type="NinePatchRect" parent="TextureRect/PlayerUIBottom" unique_id=1795822634]
-custom_minimum_size = Vector2(550, 100)
+custom_minimum_size = Vector2(520, 100)
 propagate_maximum_size = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -271,8 +423,8 @@ axis_stretch_vertical = 1
 script = ExtResource("3_t4vqi")
 
 [node name="PlayerStatsContainer" type="NinePatchRect" parent="TextureRect/PlayerUIBottom" unique_id=1333616607]
-custom_minimum_size = Vector2(220, 140)
-custom_maximum_size = Vector2(220, 140)
+custom_minimum_size = Vector2(250, 140)
+custom_maximum_size = Vector2(250, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
@@ -284,72 +436,367 @@ patch_margin_bottom = 20
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[node name="StatsVBox" type="VBoxContainer" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer" unique_id=2088510886]
-custom_minimum_size = Vector2(200, 70)
-custom_maximum_size = Vector2(200, 70)
+[node name="StatsBox" type="Control" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer" unique_id=688473166]
+custom_minimum_size = Vector2(230, 115)
+layout_mode = 1
+anchors_preset = 0
+offset_left = 10.0
+offset_top = 15.0
+offset_right = 210.0
+offset_bottom = 130.00005
+
+[node name="HealthBar" type="ProgressBar" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox" unique_id=1833923246]
+custom_minimum_size = Vector2(200, 30)
+custom_maximum_size = Vector2(200, 30)
+layout_mode = 0
+offset_left = 15.0
+offset_right = 215.0
+offset_bottom = 30.0
+offset_transform_enabled = true
+theme = ExtResource("1_7t1tj")
+show_percentage = false
+
+[node name="HealthValueLabel" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/HealthBar" unique_id=1467604289]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -195.0
+offset_right = -10.0
+grow_horizontal = 0
+grow_vertical = 2
+text = "100/100"
+label_settings = SubResource("LabelSettings_hrkyq")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="XPBar" type="ProgressBar" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox" unique_id=953420722]
+custom_minimum_size = Vector2(200, 30)
+custom_maximum_size = Vector2(200, 30)
+layout_mode = 0
+offset_left = 15.0
+offset_top = 35.0
+offset_right = 215.0
+offset_bottom = 65.0
+offset_transform_enabled = true
+theme = ExtResource("1_7t1tj")
+theme_override_styles/fill = SubResource("StyleBoxTexture_n3ym3")
+show_percentage = false
+
+[node name="XPValueLabel" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/XPBar" unique_id=374440371]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -195.0
+offset_right = -10.0
+offset_bottom = 3.2424927e-05
+grow_horizontal = 0
+grow_vertical = 2
+text = "100/100"
+label_settings = SubResource("LabelSettings_hrkyq")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="StatsAnimation" type="AnimationPlayer" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox" unique_id=834234738]
+libraries/ = SubResource("AnimationLibrary_8f2ff")
+
+[node name="AttackValueContainer" type="HBoxContainer" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox" unique_id=406831402]
+custom_minimum_size = Vector2(0, 35)
+custom_maximum_size = Vector2(-1, 35)
+layout_mode = 0
+offset_top = 70.0
+offset_right = 230.0
+offset_bottom = 105.0
+
+[node name="AttackIconRect" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=181757301]
+custom_minimum_size = Vector2(32.5, 25)
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("CanvasTexture_v46vh")
+stretch_mode = 3
+
+[node name="BitContainer8" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=1800172653]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer8" unique_id=1867578189]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -100.0
-offset_top = -55.0
-offset_right = 100.0
-offset_bottom = 15.0
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
 grow_horizontal = 2
 grow_vertical = 2
-alignment = 1
-
-[node name="HealthBar" type="ProgressBar" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsVBox" unique_id=1833923246]
-custom_minimum_size = Vector2(200, 30)
-custom_maximum_size = Vector2(200, 30)
-layout_mode = 2
 offset_transform_enabled = true
-theme = ExtResource("1_7t1tj")
-show_percentage = false
-
-[node name="HealthValueLabel" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsVBox/HealthBar" unique_id=1467604289]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -195.0
-offset_right = -10.0
-grow_horizontal = 0
-grow_vertical = 2
-text = "100/100"
-label_settings = SubResource("LabelSettings_hrkyq")
-horizontal_alignment = 2
+text = "0"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="XPBar" type="ProgressBar" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsVBox" unique_id=953420722]
-custom_minimum_size = Vector2(200, 30)
-custom_maximum_size = Vector2(200, 30)
-layout_mode = 2
-offset_transform_enabled = true
-theme = ExtResource("1_7t1tj")
-theme_override_styles/fill = SubResource("StyleBoxTexture_n3ym3")
-show_percentage = false
-
-[node name="XPValueLabel" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsVBox/XPBar" unique_id=374440371]
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer8" unique_id=1732652126]
+self_modulate = Color(1, 1, 1, 0.38039216)
 layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -195.0
-offset_right = -10.0
-grow_horizontal = 0
+grow_horizontal = 2
 grow_vertical = 2
-text = "100/100"
-label_settings = SubResource("LabelSettings_hrkyq")
-horizontal_alignment = 2
+texture = SubResource("CanvasTexture_a5dt1")
+
+[node name="BitContainer7" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=762379746]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer7" unique_id=2108555796]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+text = "1"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StatsAnimation" type="AnimationPlayer" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsVBox" unique_id=834234738]
-libraries/ = SubResource("AnimationLibrary_8f2ff")
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer7" unique_id=686238953]
+self_modulate = Color(1, 1, 1, 0.38039216)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_a5dt1")
+
+[node name="BitContainer6" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=1994043803]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer6" unique_id=287261120]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+text = "1"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer6" unique_id=1819494950]
+self_modulate = Color(1, 1, 1, 0.38039216)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_a5dt1")
+
+[node name="BitContainer5" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=1849977361]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer5" unique_id=648299899]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+text = "1"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer5" unique_id=515173091]
+self_modulate = Color(1, 1, 1, 0.38039216)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_a5dt1")
+
+[node name="BitContainer4" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=1724491226]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer4" unique_id=413671781]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+text = "1"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer4" unique_id=1692943578]
+self_modulate = Color(1, 1, 1, 0.38039216)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_a5dt1")
+
+[node name="BitContainer3" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=1388517126]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer3" unique_id=1389372196]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+text = "1"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer3" unique_id=798701159]
+self_modulate = Color(1, 1, 1, 0.38039216)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_a5dt1")
+
+[node name="BitContainer2" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=757998058]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer2" unique_id=2053803726]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+text = "1"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer2" unique_id=1511712146]
+self_modulate = Color(1, 1, 1, 0.38039216)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_a5dt1")
+
+[node name="BitContainer1" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer" unique_id=2069376116]
+custom_minimum_size = Vector2(20, 35)
+custom_maximum_size = Vector2(20, 35)
+layout_mode = 2
+texture = SubResource("CanvasTexture_n5eov")
+
+[node name="Value" type="Label" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer1" unique_id=1033292001]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.5
+offset_top = -12.5
+offset_right = 7.5
+offset_bottom = 12.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+text = "1"
+label_settings = SubResource("LabelSettings_50pn3")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shadow" type="TextureRect" parent="TextureRect/PlayerUIBottom/PlayerStatsContainer/StatsBox/AttackValueContainer/BitContainer1" unique_id=242996952]
+self_modulate = Color(1, 1, 1, 0.38039216)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_a5dt1")
 
 [node name="AttackButton" type="Button" parent="." unique_id=619115391]
 self_modulate = Color(0.59, 0, 0.009833183, 1)
@@ -424,24 +871,8 @@ label_settings = SubResource("LabelSettings_0xctl")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DamagePanel" type="Panel" parent="." unique_id=527556081]
-layout_mode = 0
-offset_left = 773.0
-offset_top = 424.0
-offset_right = 862.0
-offset_bottom = 504.0
-
-[node name="DamageLabel" type="Label" parent="DamagePanel" unique_id=36747046]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = 83.0
-offset_bottom = 75.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_sfeay")
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="FadeRect" type="ColorRect" parent="." unique_id=2108570766]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

@@ -12,12 +12,12 @@ dest_files=["res://.godot/imported/numfont.png-6367efc32658684512d637eaf332ffc6.
 
 [params]
 
-character_ranges=PackedStringArray("\'0\'", "\'1\'", "\'2\'", "\'3\'", "\'4\'", "\'5\'", "\'6\'", "\'7\'", "\'8\'", "\'9\'", "\'/\'")
+character_ranges=PackedStringArray("\'0\'-\'9\'", "\'/\'", "\'R\'", "\'L\'", "\'X\'", "\'O\'")
 kerning_pairs=PackedStringArray()
 columns=11
-rows=1
-image_margin=Rect2i(0, 0, 0, 0)
-character_margin=Rect2i(0, 0, 0, 0)
+rows=2
+image_margin=Rect2i(5, 5, 0, 0)
+character_margin=Rect2i(-2, 0, 3, 5)
 ascent=0
 descent=0
 fallbacks=[]
