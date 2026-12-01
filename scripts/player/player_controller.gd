@@ -27,8 +27,9 @@ var rotation_container: Node3D = $PlayerRotationContainer
 # and passes reference to Orchestrator
 func init_stats():
 	# (max health, attack, defence, mult, xp)
-	self.fightable = Fightable.new(200, 5, 10, 2.0, 0)
+	self.fightable = Fightable.new(200, 5, 10, 2.0, 0, 20)
 	self.fightable.health_updated.connect(_on_health_updated)
+	self.fightable.xp_updated.connect(_on_xp_updated)
 	deck = Deck.new([])
 
 
@@ -104,8 +105,9 @@ func end_turn():
 		enemy_turn_triggered.emit()
 
 func gain_xp(amount: int) -> void:
+	print("gained ", amount)
 	fightable.xp += amount
-	print(amount, "xp added! I now have ", fightable.xp, " xp!")
+	fightable.xp_updated.emit(fightable.xp)
 	
 func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
 	var particle: DamageParticle = damage_particle.instantiate()
@@ -118,4 +120,5 @@ func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
 	if anim != null:
 		anim.play("hurt")
 
-	
+func _on_xp_updated(_new_xp: int):
+	pass

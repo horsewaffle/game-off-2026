@@ -7,8 +7,10 @@ var attack: int
 var defence: int
 var mult: float
 var xp: int
+var max_xp: int
 
 signal health_updated(new_health: int, diff: int, is_damage: bool)
+signal xp_updated(new_xp: int)
 signal dead
 
 func _init(
@@ -16,13 +18,15 @@ func _init(
 	resAttack: int,
 	resDefence: int,
 	resMult: float,
-	resXp: int
+	resXp: int,
+	resMaxXp: int,
 	) -> void:
 	self.max_health = resHealth
 	self.health = max_health
 	self.attack = resAttack
 	self.defence = resDefence
 	self.mult = resMult
+	self.max_xp = resMaxXp
 	self.xp = resXp
 
 func death_check() -> bool:

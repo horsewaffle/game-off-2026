@@ -20,7 +20,7 @@ const damage_particle: PackedScene = preload("res://scenes/ui/damage_particle.ts
 func _ready() -> void:
 	var health = FloorDifficulty.get_enemy_health(20, floor_number)
 	var attack_power = FloorDifficulty.get_enemy_attack(20, floor_number)
-	fightable = Fightable.new(health, attack_power, 5, 1, 20)
+	fightable = Fightable.new(health, attack_power, 5, 1, 10, 50)
 	fightable.dead.connect(_on_death)
 	fightable.health_updated.connect(_on_health_updated)
 	$"Enemy/HealthBar".initialise_health_bar()
