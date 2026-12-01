@@ -310,21 +310,24 @@ func instantiate_player_controller(pos: Vector2i):
 	player_camera.init_player_camera(player)
 	
 func instantiate_starter_deck():
-	var card = Card.new("bsl1", "Bitshift Left 1", CardFunctions.get_card_info("bsl1")[3], CardFunctions.bsl1)
-	player.deck.add_to_roster(card)
-	
-	card = Card.new("bsl2", "Bitshift Left 2", CardFunctions.get_card_info("bsl2")[3], CardFunctions.bsl2)
-	player.deck.add_to_roster(card)
-	
-	card = Card.new("bm81", "Bitmask 8 =1", CardFunctions.get_card_info("bm81")[3], CardFunctions.bm81)
-	player.deck.add_to_roster(card)
-	
-	card = Card.new("orm", "OR Mask 15", CardFunctions.get_card_info("orm")[3], CardFunctions.or_mask.bind(15))
-	player.deck.add_to_roster(card)
-	
-	card = Card.new("xorm", "XOR Mask 15", CardFunctions.get_card_info("xorm")[3], CardFunctions.xor_mask.bind(15))
-	player.deck.add_to_roster(card)
-	
+	var card_types = [
+		["xorm", 7, CardFunctions.xor_mask.bind(15)],
+		["bsl1", 6, CardFunctions.bsl1],
+		["orm", 4, CardFunctions.or_mask.bind(15)],
+		["bsl2", 2, CardFunctions.bsl2],
+		["bm81", 1, CardFunctions.bm81]
+	]
+
+	for card_type in card_types:
+		var card_id = card_type[0]
+		var quantity = card_type[1]
+		var operation = card_type[2]
+		var info = CardFunctions.get_card_info(card_id)
+
+		for i in range(quantity):
+			var card = Card.new(card_id, info[0], info[3], operation)
+			player.deck.add_to_roster(card)
+
 	player.deck.reset_deck()
 	
 # Helper function for listening to UI signals
