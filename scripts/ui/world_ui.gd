@@ -129,6 +129,7 @@ func _on_card_drawn():
 
 func trigger_fade_in():
 	fade_in = true
+
 func update_floor(floor_number: int):
 	floor_label.text = "%d" % floor_number
 	xp_bar.value = player.fightable.xp

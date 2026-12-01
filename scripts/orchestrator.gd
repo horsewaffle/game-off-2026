@@ -227,6 +227,8 @@ func instantiate_floor():
   
 	floor_changed.emit(floor_number)
 	floor_readied.emit()
+	ui_instance.trigger_fade_in()
+	
   
 	player.adjacent_fightables = get_adjacent_fightables(player)
 	player.take_turn()
