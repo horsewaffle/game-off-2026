@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://0yaxdqdbnvg8" path="res://scenes/ui/menu_controller.gd" id="1_u5qb7"]
 [ext_resource type="Script" uid="uid://o4fncaluhq1" path="res://scenes/ui/start_button.gd" id="3_mkhoe"]
 [ext_resource type="Script" uid="uid://wmqtouu0twvb" path="res://scenes/ui/quit_button.gd" id="5_c4iww"]
+[ext_resource type="AudioStream" uid="uid://be1ej720so73u" path="res://assets/music/main_menu_music.ogg" id="6_uyapm"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q8qiq"]
 bg_color = Color(0.07, 0.06435333, 0.0623, 0.69411767)
@@ -85,3 +86,7 @@ text = "OPTIONS"
 layout_mode = 2
 text = "QUIT"
 script = ExtResource("5_c4iww")
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=1191754633]
+stream = ExtResource("6_uyapm")
+autoplay = true
