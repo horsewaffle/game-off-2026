@@ -11,6 +11,7 @@ func build(grid: Array) -> void:
 				" ":
 					set_cell_item(
 						Vector3i(x - offset_x, 0, y - offset_y), 0)
+					add_random_clutter(Vector3i(x - offset_x, 1, y - offset_y))
 				"■":
 					var air_neighbours = get_neighbouring_air(grid, x, y)
 					var orientation: int = 0
@@ -87,3 +88,12 @@ func get_neighbouring_air(grid: Array, x: int, y: int) -> String:
 	
 	return out
 	
+func add_random_clutter(pos: Vector3i):
+	var random = RandomNumberGenerator.new()
+
+	var clutter_idxs = [-1, 5, 6, 7, 8, 9, 10, 11, 12]
+	var weights = PackedFloat32Array([500, 1, 1, 1, 1, 1, 100, 100, 40])
+	
+	var clutter = clutter_idxs[random.rand_weighted(weights)]
+	
+	set_cell_item(pos, clutter, [0, 22, 10, 16].pick_random())
