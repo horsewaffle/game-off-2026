@@ -266,7 +266,7 @@ func instantiate_exit_room(room: Dictionary):
 	var boss_enemy: Enemy = instantiate_enemy(
 		Vector2i(randi_range(x1, x2), randi_range(y1, y2)),
 		30,
-		3,
+		5,
 		3,
 		1,
 		20

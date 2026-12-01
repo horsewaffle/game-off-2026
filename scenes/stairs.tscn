@@ -2,9 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bh0wx3j0pi0ij" path="res://scenes/stairs.gd" id="1_tpqne"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qpode"]
-albedo_color = Color(0.6509804, 0.25490198, 0.25490198, 1)
-
 [sub_resource type="StandardMaterial3D" id="Material_base"]
 albedo_color = Color(0.09, 0.24, 0.22, 1)
 
@@ -26,27 +23,22 @@ script = ExtResource("1_tpqne")
 
 [node name="Base" type="MeshInstance3D" parent="." unique_id=958769064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-material_override = SubResource("StandardMaterial3D_qpode")
 mesh = SubResource("Mesh_base")
 
 [node name="Step1" type="MeshInstance3D" parent="." unique_id=1778923648]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.3)
-material_override = SubResource("StandardMaterial3D_qpode")
 mesh = SubResource("Mesh_step")
 
 [node name="Step2" type="MeshInstance3D" parent="." unique_id=967101783]
 transform = Transform3D(1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0.14, 0.1)
-material_override = SubResource("StandardMaterial3D_qpode")
 mesh = SubResource("Mesh_step")
 
 [node name="Step3" type="MeshInstance3D" parent="." unique_id=1787998291]
 transform = Transform3D(1, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0.18, -0.1)
-material_override = SubResource("StandardMaterial3D_qpode")
 mesh = SubResource("Mesh_step")
 
 [node name="Step4" type="MeshInstance3D" parent="." unique_id=715441638]
 transform = Transform3D(1, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0.22, -0.3)
-material_override = SubResource("StandardMaterial3D_qpode")
 mesh = SubResource("Mesh_step")
 
 [node name="Label" type="Label3D" parent="." unique_id=126962502]
@@ -54,5 +46,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 pixel_size = 0.006
 billboard = 1
 no_depth_test = true
+texture_filter = 2
 modulate = Color(0.65, 1, 0.8, 1)
-text = "STAIRS"
+text = "STAIRS
+(LOCKED)"
