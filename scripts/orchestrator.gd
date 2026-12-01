@@ -11,6 +11,7 @@ const neighbour_offsets = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vect
 var floor_number: int = 1
 var grid_offset: Vector2i
 var stairs_position: Vector2i
+var stairs_instance: Stairs
 var is_changing_floor: bool = false
 var enemy_turn_running: bool = false
 var run_ended: bool = false
@@ -18,76 +19,35 @@ var run_ended: bool = false
 func _ready():
 	add_child(map_generator)
 	instantiate_floor()
-	
-func get_reachable_tiles(start: Vector2i) -> Dictionary[Vector2i, int]:
-	var distances: Dictionary[Vector2i, int] = {start: 0}
-	var pending: Array[Vector2i] = [start]
-	var index: int = 0
 
-	while index < pending.size():
-		var position_2d = pending[index]
-		index += 1
-
-		for offset: Vector2i in neighbour_offsets:
-			var next_position = position_2d + offset
-
-			if not distances.has(next_position) and is_in_bounds(next_position):
-				distances[next_position] = distances[position_2d] + 1
-				pending.append(next_position)
-
-	return distances
-
-
-func instantiate_stairs(reachable_tiles: Dictionary[Vector2i, int]):
-	var furthest_distance: int = -1
-
-	for position_2d: Vector2i in reachable_tiles:
-		if reachable_tiles[position_2d] > furthest_distance:
-			stairs_position = position_2d
-			furthest_distance = reachable_tiles[position_2d]
-
-	var tile_position = stairs_position + grid_offset
-	tile_grid[tile_position.y][tile_position.x] = ">"
-	var stairs_instance = stairs_scene.instantiate()
-
-	current_floor.add_child(stairs_instance)
-	stairs_instance.position = Vector3(stairs_position.x, 0, stairs_position.y)
-
-
-func instantiate_enemies(reachable_tiles: Dictionary[Vector2i, int]):
-	var spawn_positions: Array[Vector2i] = []
-	var player_position = live_entities[player]
-
-	for position_2d: Vector2i in reachable_tiles:
-		var distance = (position_2d - player_position).abs()
-
-		if distance.x + distance.y < spawn_safe_distance:
-			continue
-
-		if position_2d == stairs_position or position_2d in live_entities.values():
-			continue
-
-		spawn_positions.append(position_2d)
-
-	spawn_positions.shuffle()
-
-	var enemy_count = mini(FloorDifficulty.get_enemy_count(floor_number), spawn_positions.size())
-
-	for index in range(enemy_count):
-		instantiate_enemy(spawn_positions[index])
-
-
-func instantiate_enemy(pos: Vector2i):
+func instantiate_enemy(
+	pos: Vector2i,
+	base_health: int,
+	base_power: int,
+	base_defence: int,
+	base_mult: float,
+	base_xp: int,
+):
 	var new_enemy: Enemy = enemy_scene.instantiate()
+	
+	new_enemy.init(
+		pos,
+		base_health,
+		base_power,
+		base_defence,
+		base_mult,
+		base_xp,
+		floor_number
+	)
 
-	new_enemy.floor_number = floor_number
-	new_enemy.position = Vector3(pos.x, 0, pos.y)
 	new_enemy.turn_requested.connect(_on_turn_requested)
 	new_enemy.xp_awarded.connect(player.gain_xp)
 	new_enemy.pathfind_to_player_requested.connect(_on_pathfind_to_player_requested)
 
 	live_entities[new_enemy] = pos
 	current_floor.add_child(new_enemy)
+	
+	return new_enemy
 
 
 # The Orchestrator should be responsible for the game state. This includes:
@@ -204,11 +164,8 @@ func instantiate_floor():
 	# Pick another room as the exit room...
 	var exit_room = rooms.pick_random()
 	temp_rooms.erase(exit_room)
-	# instantiate_exit_room(exit_room)
+	instantiate_exit_room(exit_room)
 
-  # TODO: roll this into instantiate_exit_room
-	var reachable_tiles = get_reachable_tiles(live_entities[player])
-	instantiate_stairs(reachable_tiles)
 	
   # ... then instantiate the rest of the room with enemies/loot
 	for room in temp_rooms:
@@ -244,14 +201,29 @@ func instantiate_room(room: Dictionary):
 	var x2 = x1 + room["width"] - 1
 	var y2 = y1 + room["length"] - 1
 	
-	var enemy_no = randi_range(ceil(floor_multiplier / 2.0), round(floor_multiplier))
-	for idx in range(enemy_no):
-		instantiate_enemy(
-			Vector2i(
-				randi_range(x1, x2),
-				randi_range(y1, y2)
-			)
+	var scaled_enemy_num = randi_range(ceil(floor_multiplier / 2.0), round(floor_multiplier))
+	var room_enemy_limit = min(scaled_enemy_num, abs((x2-x1) * (y2-y1)))
+	
+	var used_pos: Array[Vector2i] = []
+	for idx in range(room_enemy_limit):
+		var target_pos = Vector2i(
+			randi_range(x1, x2),
+			randi_range(y1, y2)
 		)
+		if !used_pos.has(target_pos):
+			instantiate_enemy(
+				target_pos,
+				10,
+				1,
+				1,
+				1,
+				5,
+			)
+		else:
+			var existing_ent = live_entities.find_key(target_pos)
+			if existing_ent.fightable != null:
+				existing_ent.rank_up(0.2)
+
 func instantiate_spawn_room(room: Dictionary):
 	var x1 = room["x"] - 20
 	var y1 = room["y"] - 20
@@ -272,6 +244,42 @@ func instantiate_spawn_room(room: Dictionary):
 
 		player.adjacent_fightables.clear()
 		player_camera.snap_to_player()
+		
+func instantiate_exit_room(room: Dictionary):
+	
+	var x1 = room["x"] - 20
+	var y1 = room["y"] - 20
+	var x2 = x1 + room["width"] - 1
+	var y2 = y1 + room["length"] - 1
+	
+	# Spawn stairs in the room...
+	stairs_position = Vector2i(randi_range(x1, x2), randi_range(y1, y2))
+
+	var tile_position = stairs_position + grid_offset
+	tile_grid[tile_position.y][tile_position.x] = ">"
+	stairs_instance = stairs_scene.instantiate()
+
+	current_floor.add_child(stairs_instance)
+	stairs_instance.position = Vector3(stairs_position.x, 0, stairs_position.y)
+	
+	# ...and spawn a stronger boss enemy to guard them.
+	var boss_enemy: Enemy = instantiate_enemy(
+		Vector2i(randi_range(x1, x2), randi_range(y1, y2)),
+		30,
+		3,
+		3,
+		1,
+		20
+	)
+	
+	boss_enemy.find_child("MeshInstance3D").scale += Vector3(0.5, 0.5, 0.5)
+	boss_enemy.find_child("MeshInstance3D").position += Vector3(0, 0.3, 0)
+	boss_enemy.find_child("InactiveParticles").scale += Vector3(0.5, 0.5, 0.5)
+	boss_enemy.find_child("InactiveParticles").position += Vector3(0, 0.4, 0)
+	var key = boss_enemy.find_child("KeyIcon")
+	if key != null:
+		key.visible = true
+	boss_enemy.fightable.dead.connect(stairs_instance.unlock)
 	
 # Wrapper function for spawning an Entity into the current Floor.
 func instantiate_entity():
@@ -430,7 +438,7 @@ func process_move(entity: Entity, target: Vector2i) -> MoveResult:
 		return MoveResult.new(MoveResult.MoveEnum.FAIL, current_position)
 
 	if target == stairs_position:
-		if entity != player:
+		if entity != player or stairs_instance.locked:
 			return MoveResult.new(MoveResult.MoveEnum.FAIL, current_position)
 		else:
 			advance_floor()

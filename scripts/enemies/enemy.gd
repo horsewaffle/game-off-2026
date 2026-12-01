@@ -7,8 +7,6 @@ var is_active: bool = false
 signal xp_awarded(amount: int)
 signal turn_finished
 
-var floor_number: int = 1
-
 var anim: AnimationPlayer
 
 signal pathfind_to_player_requested(
@@ -17,20 +15,32 @@ signal pathfind_to_player_requested(
 
 const damage_particle: PackedScene = preload("res://scenes/ui/damage_particle.tscn")
 
-func _ready() -> void:
-	var health = FloorDifficulty.get_enemy_health(20, floor_number)
-	var attack_power = FloorDifficulty.get_enemy_attack(20, floor_number)
-	fightable = Fightable.new(health, attack_power, 5, 1, 10, 50)
+func init(
+		pos: Vector2i,
+		base_health: int,
+		base_power: int,
+		base_defence: int,
+		base_mult: float,
+		base_xp: int,
+		floor_number: int,
+	):
+	var health = FloorDifficulty.get_enemy_health(base_health, floor_number)
+	var attack_power = FloorDifficulty.get_enemy_attack(base_power, floor_number)
+	var defence = FloorDifficulty.get_enemy_defence(base_defence, floor_number)
+	var xp = FloorDifficulty.get_enemy_xp(base_xp, floor_number)
+	
+	fightable = Fightable.new(health, attack_power, defence, base_mult, xp, -1)
 	fightable.dead.connect(_on_death)
 	fightable.health_updated.connect(_on_health_updated)
+
+	position = Vector3(pos.x, 0, pos.y)
+
+func _ready() -> void:
 	$"Enemy/HealthBar".initialise_health_bar()
 	self.on_interact = on_interact_dead
 	
 	anim = find_child("AnimationPlayer")
 	
-	# Attach Entity variables to audio players
-	attack_audio = find_child("AttackPlayer")
-	step_audio = find_child("StepPlayer")
 
 
 func _on_death() -> void:
@@ -64,7 +74,7 @@ func take_turn():
 		var target = adjacent_fightables.pick_random()
 		look_at(target.position)
 		target.fightable.receive_damage(self.fightable.attack)
-		await attack(target)
+		attack(target)
 		end_turn()
 	else:
 		pathfind_to_player_requested.emit(self)

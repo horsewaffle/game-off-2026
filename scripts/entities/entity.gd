@@ -19,6 +19,8 @@ var adjacent_fightables: Array[Entity] = []
 @onready
 var anim_player = find_child("AnimationPlayer")
 
+var mesh: MeshInstance3D
+
 var attack_audio
 var step_audio
 
@@ -37,6 +39,13 @@ func _init(
 		self.fightable = capFightable
 		self.searchable = capSearchable
 		self.walkable = capWalkable
+		
+func _ready() -> void:
+	mesh = find_child("MeshInstance3D")
+	if mesh != null:
+		mesh.material_overlay = StandardMaterial3D.new()
+		mesh.material_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mesh.material_overlay.albedo_color = Color(0, 0, 0, 0)
 
 func take_turn():
 	pass
@@ -86,3 +95,15 @@ func attack(_entity: Entity):
 	
 	if attack_audio != null:
 		attack_audio.play()
+		
+func rank_up(factor: float):
+	if fightable != null:
+		fightable.rank_up(factor)
+	
+	if mesh != null:
+		mesh.scale += Vector3(0.2 * factor, 0.2 * factor, 0.2 * factor)
+		if mesh.material_overlay != null:
+			mesh.material_overlay.albedo_colour = min(
+				mesh.material_overlay.albedo_colour + Color(0, 0, 0, 2.5 * factor * 1),
+				Color(0, 0, 0, 1)
+			)

@@ -27,7 +27,7 @@ var rotation_container: Node3D = $PlayerRotationContainer
 # and passes reference to Orchestrator
 func init_stats():
 	# (max health, attack, defence, mult, xp)
-	self.fightable = Fightable.new(200, 5, 10, 2.0, 0, 20)
+	self.fightable = Fightable.new(20, 5, 10, 2.0, 0, 20)
 	self.fightable.health_updated.connect(_on_health_updated)
 	self.fightable.xp_updated.connect(_on_xp_updated)
 	deck = Deck.new([])

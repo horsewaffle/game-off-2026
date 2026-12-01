@@ -5,12 +5,25 @@
 [ext_resource type="Script" uid="uid://0yaxdqdbnvg8" path="res://scenes/ui/menu_controller.gd" id="1_u5qb7"]
 [ext_resource type="Script" uid="uid://o4fncaluhq1" path="res://scenes/ui/start_button.gd" id="3_mkhoe"]
 [ext_resource type="Script" uid="uid://wmqtouu0twvb" path="res://scenes/ui/quit_button.gd" id="5_c4iww"]
+[ext_resource type="Texture2D" uid="uid://bp8sob8dfviq5" path="res://assets/sprites/attack-bg.png" id="5_uyapm"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q8qiq"]
 bg_color = Color(0.07, 0.06435333, 0.0623, 0.69411767)
 
 [sub_resource type="Theme" id="Theme_0xctl"]
 Panel/styles/panel = SubResource("StyleBoxFlat_q8qiq")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qgb1u"]
+
+[sub_resource type="Theme" id="Theme_4i0jc"]
+Button/styles/normal = SubResource("StyleBoxTexture_qgb1u")
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_50pn3"]
+diffuse_texture = ExtResource("5_uyapm")
+texture_filter = 3
+
+[sub_resource type="LabelSettings" id="LabelSettings_hrkyq"]
+font_size = 25
 
 [node name="MenuScreen" type="Control" unique_id=1090235877]
 layout_mode = 3
@@ -73,15 +86,67 @@ custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 
 [node name="StartButton" type="Button" parent="Background/ContentContainerContainer/ContentContainer" unique_id=1959547010]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-text = "START"
+theme = SubResource("Theme_4i0jc")
 script = ExtResource("3_mkhoe")
 
-[node name="OptionsButton" type="Button" parent="Background/ContentContainerContainer/ContentContainer" unique_id=1478980048]
-layout_mode = 2
-text = "OPTIONS"
+[node name="NinePatchRect" type="NinePatchRect" parent="Background/ContentContainerContainer/ContentContainer/StartButton" unique_id=1947866427]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_50pn3")
+patch_margin_left = 30
+patch_margin_top = 20
+patch_margin_right = 30
+patch_margin_bottom = 20
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[node name="Label" type="Label" parent="Background/ContentContainerContainer/ContentContainer/StartButton" unique_id=537482627]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "START"
+label_settings = SubResource("LabelSettings_hrkyq")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="QuitButton" type="Button" parent="Background/ContentContainerContainer/ContentContainer" unique_id=330109070]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "QUIT"
 script = ExtResource("5_c4iww")
+
+[node name="NinePatchRect" type="NinePatchRect" parent="Background/ContentContainerContainer/ContentContainer/QuitButton" unique_id=1740045437]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CanvasTexture_50pn3")
+patch_margin_left = 30
+patch_margin_top = 20
+patch_margin_right = 30
+patch_margin_bottom = 20
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[node name="Label" type="Label" parent="Background/ContentContainerContainer/ContentContainer/QuitButton" unique_id=2094268967]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "QUIT"
+label_settings = SubResource("LabelSettings_hrkyq")
+horizontal_alignment = 1
+vertical_alignment = 1
