@@ -27,6 +27,6 @@ func _process(_delta: float) -> void:
 	global_position = screen_pos
 	global_position += Vector2(-get_rect().size.x / 2, 0)
 
-func _on_health_updated(new_health: int):
+func _on_health_updated(new_health: int, _diff: int, _is_damage: bool):
 	value = new_health
 	visible = parent_enemy.fightable.health != parent_enemy.fightable.max_health

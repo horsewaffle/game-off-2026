@@ -9,18 +9,24 @@ signal turn_finished
 
 var floor_number: int = 1
 
+var anim: AnimationPlayer
 
 signal pathfind_to_player_requested(
 	entity: Entity,
 )
 
+const damage_particle: PackedScene = preload("res://scenes/ui/damage_particle.tscn")
+
 func _ready() -> void:
 	var health = FloorDifficulty.get_enemy_health(20, floor_number)
 	var attack_power = FloorDifficulty.get_enemy_attack(20, floor_number)
-	fightable = Fightable.new(health, attack_power, 5, 1, 20)
+	fightable = Fightable.new(health, attack_power, 5, 1, 10, 50)
 	fightable.dead.connect(_on_death)
+	fightable.health_updated.connect(_on_health_updated)
 	$"Enemy/HealthBar".initialise_health_bar()
 	self.on_interact = on_interact_dead
+	
+	anim = find_child("AnimationPlayer")
 
 
 func _on_death() -> void:
@@ -38,14 +44,13 @@ func on_interact_dead():
 func take_turn():
 	
 	if !is_active:
-		var offset = [Vector2i(1,0), Vector2i(0,1), Vector2i(-1,0), Vector2i(0,-1)].pick_random()
-		@warning_ignore("narrowing_conversion")
-		var target_pos = Vector2i(position.x, position.z) + offset
-		look_at(Vector3(target_pos.x, 0, target_pos.y))
+		find_child("InactiveParticles").emitting = true
 		
 		end_turn()
 		
 		return
+		
+	find_child("InactiveParticles").emitting = false
 	
 	if fightable == null:
 		return
@@ -55,6 +60,7 @@ func take_turn():
 		var target = adjacent_fightables.pick_random()
 		look_at(target.position)
 		target.fightable.receive_damage(self.fightable.attack)
+		attack(target)
 		end_turn()
 	else:
 		pathfind_to_player_requested.emit(self)
@@ -69,3 +75,15 @@ func callback_pathfinding(next_pos: Vector2i):
 func end_turn():
 	can_take_action = false
 	turn_finished.emit()
+
+func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
+	var particle: DamageParticle = damage_particle.instantiate()
+	var colour = Color.RED
+	if !is_damage:
+		colour = Color.GREEN
+	else:
+		is_active = true
+	particle.init_particle(str(diff), colour, self.position + Vector3(0, 1.6, 0), Vector3(randf_range(-1, 1), 1.8, randf_range(-1, 1)), 3)
+	add_sibling(particle)
+	if anim != null:
+		anim.play("hurt")

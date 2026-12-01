@@ -12,13 +12,16 @@ var xp_bar: ProgressBar = find_child("XPBar")
 var hand: HandController = find_child("DrawnCardsContainer")
 
 @onready
+var stats: VBoxContainer = find_child("StatsVBox")
+
+@onready
 var attack_button = find_child("AttackButton")
 
 @onready
 var deck_button = find_child("DeckButton")
 
 @onready
-var floor_label: Label = $FloorLabel
+var floor_label: Label = find_child("FloorLabel")
 
 @onready
 var damage_label: Label = $DamagePanel/DamageLabel
@@ -30,12 +33,15 @@ func init_stats(player_ref: PlayerController):
 	player = player_ref
 	player.enemy_turn_triggered.connect(_on_enemy_turn_triggered)
 	
-	health_bar.max_value = player.fightable.max_health
-	health_bar.value = player.fightable.health
+	# Update health and XP stats for the first time
+	_on_health_updated(player.fightable.max_health, 0, false)
+	_on_xp_updated(player.fightable.xp)
+	
 	xp_bar.value = player.fightable.xp
 	damage_label.text = str(player.fightable.attack)
 	
-	player.fightable.health_updated.connect(_on_health_update)
+	player.fightable.health_updated.connect(_on_health_updated)
+	player.fightable.xp_updated.connect(_on_xp_updated)
 	
 	hand.selected_cards_updated.connect(_on_selected_cards_updated)
 
@@ -47,7 +53,7 @@ func _ready() -> void:
 	attack_button.attack_button_pressed.connect(_on_attack_button_pressed)
 	
 	deck_button.card_drawn.connect(_on_card_drawn)
-	
+
 
 	
 func _process(_delta):
@@ -65,9 +71,36 @@ func _on_enemy_turn_triggered():
 	attack_button.on_player_turn_taken()
 	xp_bar.value = player.fightable.xp
 	
-func _on_health_update(new_health: int):
-	health_bar.max_value = player.fightable.max_health
+func _on_health_updated(new_health: int, _diff: int, is_damage: bool):
+	var max_health = player.fightable.max_health
+	health_bar.max_value = max_health
 	health_bar.value = new_health
+	
+	health_bar.find_child("HealthValueLabel").text = str(new_health) + "/" + str(max_health)
+	
+	var stats_anim: AnimationPlayer = stats.find_child("StatsAnimation")
+	if stats_anim != null:
+		if is_damage:
+			stats_anim.play("health_damage")
+			await stats_anim.animation_finished
+			stats_anim.stop()
+		else:
+			stats_anim.play("health_heal")
+			await stats_anim.animation_finished
+			stats_anim.stop()
+
+func _on_xp_updated(new_xp: int):
+	var max_xp = player.fightable.max_xp
+	xp_bar.max_value = max_xp
+	xp_bar.value = new_xp
+	
+	xp_bar.find_child("XPValueLabel").text = str(new_xp) + "/" + str(max_xp)
+	
+	var stats_anim: AnimationPlayer = stats.find_child("StatsAnimation")
+	if stats_anim != null:
+		stats_anim.play("xp_up")
+		await stats_anim.animation_finished
+		stats_anim.stop()
 
 func _on_selected_cards_updated(selected_cards: Array[Card]):
 	player.selected_cards = selected_cards
@@ -83,12 +116,12 @@ func _on_card_drawn():
 		deck_button.draw_card(drawn_card)
 
 func update_floor(floor_number: int):
-	floor_label.text = "Floor %d" % floor_number
+	floor_label.text = "%d" % floor_number
 	xp_bar.value = player.fightable.xp
 
-func clear_floor_targets():
+func on_floor_finished():
 	attack_button.on_player_turn_taken()
 
 func on_run_finished(floor_number: int):
-	clear_floor_targets()
-	floor_label.text = "Run ended on floor %d" % floor_number
+	on_floor_finished()
+	# TODO: trigger death screen

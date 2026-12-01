@@ -1,6 +1,8 @@
 class_name PlayerController
 extends Entity
 
+const damage_particle = preload("res://scenes/ui/damage_particle.tscn")
+
 signal enemy_turn_triggered
 signal camera_pos_updated(target_pos: Vector2i)
 signal attack_completed
@@ -25,7 +27,9 @@ var rotation_container: Node3D = $PlayerRotationContainer
 # and passes reference to Orchestrator
 func init_stats():
 	# (max health, attack, defence, mult, xp)
-	self.fightable = Fightable.new(200, 5, 10, 2.0, 0)
+	self.fightable = Fightable.new(200, 5, 10, 2.0, 0, 20)
+	self.fightable.health_updated.connect(_on_health_updated)
+	self.fightable.xp_updated.connect(_on_xp_updated)
 	deck = Deck.new([])
 
 
@@ -89,6 +93,7 @@ func attack(entity: Entity):
 		entity.fightable.receive_damage(final_attack)
 		print("I dealt ", final_attack, " to ", entity)
 		attack_completed.emit()
+	await super(entity)
 
 func take_turn():
 	can_take_action = not fightable.death_check()
@@ -100,7 +105,20 @@ func end_turn():
 		enemy_turn_triggered.emit()
 
 func gain_xp(amount: int) -> void:
+	print("gained ", amount)
 	fightable.xp += amount
-	print(amount, "xp added! I now have ", fightable.xp, " xp!")
-
+	fightable.xp_updated.emit(fightable.xp)
 	
+func _on_health_updated(_new_health: int, diff: int, is_damage: bool):
+	var particle: DamageParticle = damage_particle.instantiate()
+	var colour = Color.RED
+	if !is_damage:
+		colour = Color.GREEN
+	particle.init_particle(str(diff), colour, self.position, Vector3(randf_range(-1, 1), 1.8, randf_range(-1, 1)), 3)
+	add_sibling(particle)
+	var anim = find_child("AnimationPlayer")
+	if anim != null:
+		anim.play("hurt")
+
+func _on_xp_updated(_new_xp: int):
+	pass

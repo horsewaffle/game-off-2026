@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b341f2y2jlb50"]
+
+[ext_resource type="Script" uid="uid://dakk3dsvfr5ju" path="res://scripts/ui/damage_particle.gd" id="1_doq7d"]
+
+[node name="DamageParticle" type="Label3D" unique_id=324034740]
+billboard = 1
+no_depth_test = true
+texture_filter = 2
+text = "NaN"
+script = ExtResource("1_doq7d")
