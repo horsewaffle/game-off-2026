@@ -300,19 +300,19 @@ func instantiate_player_controller(pos: Vector2i):
 	player_camera.init_player_camera(player)
 	
 func instantiate_starter_deck():
-	var card = Card.new("bsl1", "Bitshift Left 1", "test", CardFunctions.bsl1)
+	var card = Card.new("bsl1", "Bitshift Left 1", CardFunctions.get_card_info("bsl1")[3], CardFunctions.bsl1)
 	player.deck.add_to_roster(card)
 	
-	card = Card.new("bsl2", "Bitshift Left 2", "test", CardFunctions.bsl2)
+	card = Card.new("bsl2", "Bitshift Left 2", CardFunctions.get_card_info("bsl2")[3], CardFunctions.bsl2)
 	player.deck.add_to_roster(card)
 	
-	card = Card.new("bm81", "Bitmask 8 =1", "test", CardFunctions.bm81)
+	card = Card.new("bm81", "Bitmask 8 =1", CardFunctions.get_card_info("bm81")[3], CardFunctions.bm81)
 	player.deck.add_to_roster(card)
 	
-	card = Card.new("orm", "OR Mask 15", "test", CardFunctions.or_mask.bind(15))
+	card = Card.new("orm", "OR Mask 15", CardFunctions.get_card_info("orm")[3], CardFunctions.or_mask.bind(15))
 	player.deck.add_to_roster(card)
 	
-	card = Card.new("xorm", "XOR Mask 15", "test", CardFunctions.xor_mask.bind(15))
+	card = Card.new("xorm", "XOR Mask 15", CardFunctions.get_card_info("xorm")[3], CardFunctions.xor_mask.bind(15))
 	player.deck.add_to_roster(card)
 	
 	player.deck.reset_deck()
